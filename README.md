@@ -10,7 +10,7 @@ For deployment, use HTTPS, a persistent volume at data/, and a single server ins
 
 ## Vercel
 
-Import sureshapps/simpleprof into Vercel with the Express preset, Node 24 and the default project root. Leave the output directory override off. If already connected, pushes to main normally trigger a production deployment.
+Import sureshapps/simpleprof into Vercel with Node 24 and the default project root. Use the Other preset and leave build and output overrides off. vercel.json publishes public/ as static files and routes API requests, uploaded photos and social icons to api/backend.js. If already connected, pushes to main normally trigger a production deployment.
 
 For persistent edits, generate a database token for sureshpro. In Vercel project settings set these environment variables before deploying or redeploying:
 
