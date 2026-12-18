@@ -6,11 +6,27 @@ import { createClient } from "@libsql/client";
 import * as icons from "simple-icons";
 import defaults from "./defaults.json" with { type: "json" };
 const app = express();
-const { VERCEL, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN } = process.env;
+const { VERCEL, TURSO_AUTH_TOKEN } = process.env;
+const TURSO_DATABASE_URL =
+  process.env.TURSO_DATABASE_URL ||
+  (VERCEL || TURSO_AUTH_TOKEN
+    ? "libsql://sureshpro-sureshapps.aws-ap-southeast-1.turso.io"
+    : undefined);
+const localPath = fs.existsSync("data/profile.sqlite")
+  ? "data/profile.sqlite"
+  : "data/sureshpro.db";
 const local = !VERCEL && !TURSO_DATABASE_URL;
 let password = process.env.ADMIN_PASSWORD;
 if (local) {
   fs.mkdirSync("data", { recursive: true });
+  if (!fs.existsSync(localPath)) {
+    fs.copyFileSync(
+      new URL("./sureshpro.db", import.meta.url),
+      localPath,
+      fs.constants.COPYFILE_EXCL,
+    );
+    fs.chmodSync(localPath, 0o600);
+  }
   if (!password) {
     if (!fs.existsSync("data/password"))
       fs.writeFileSync("data/password", randomBytes(18).toString("hex"), {
@@ -21,7 +37,7 @@ if (local) {
 }
 const key = password && Buffer.from("Bearer " + password);
 const db = local
-  ? createClient({ url: "file:data/profile.sqlite" })
+  ? createClient({ url: "file:" + localPath })
   : TURSO_DATABASE_URL && TURSO_AUTH_TOKEN
     ? createClient({ url: TURSO_DATABASE_URL, authToken: TURSO_AUTH_TOKEN })
     : null;

@@ -12,23 +12,14 @@ For deployment, use HTTPS, a persistent volume at data/, and a single server ins
 
 Import sureshapps/simpleprof into Vercel with the Express preset, Node 24 and the default project root. Leave the output directory override off. If already connected, pushes to main normally trigger a production deployment.
 
-For persistent edits, create a Turso database and database token. In Vercel project settings set these environment variables before deploying or redeploying:
+For persistent edits, generate a database token for sureshpro. In Vercel project settings set these environment variables before deploying or redeploying:
 
-- TURSO_DATABASE_URL — the libsql:// database URL
+- TURSO_DATABASE_URL — optional override for libsql://sureshpro-sureshapps.aws-ap-southeast-1.turso.io
 - TURSO_AUTH_TOKEN — the database token with read/write access
 - ADMIN_PASSWORD — a long random password for /admin
 
-Use separate credentials and databases for previews. Never commit these values. With no database configured Vercel serves the bundled profile read-only. Tables are created automatically. Profile data, uploaded JPEGs (up to 3 MB each after resizing), and subscribers share the hosted SQLite-compatible database. Existing local data is not transferred. Local development without Turso still uses data/profile.sqlite and supports previous files in data/images.
+Use separate credentials and databases for previews. Never commit passwords or tokens. With no database configured Vercel serves the bundled profile read-only. Tables are created automatically. Profile data, uploaded JPEGs (up to 3 MB each after resizing), and subscribers share the hosted SQLite-compatible database. Existing local data is not transferred.
 
-## Sample database
+## Local SQLite
 
-[sample.sql](sample.sql) creates the three tables and inserts the Sofia Lane profile if row 1 is missing. It preserves existing edits and leaves subscribers and uploads untouched. This step is optional.
-
-For local SQLite, run from the repository root with the SQLite CLI installed.
-
-```sh
-mkdir -p data
-sqlite3 data/profile.sqlite < sample.sql
-```
-
-For Turso, paste the file into your database's SQL console or run `turso db shell YOUR_DATABASE_NAME < sample.sql`.
+The supplied sureshpro.db is an empty SQLite template. The app copies it to data/sureshpro.db on first local startup and creates the tables on first use. Existing data/profile.sqlite installations keep their database. The app displays defaults.json until you save a profile in /admin. No demo rows are inserted. Keep the tracked template empty and back up the private working database under data/.
