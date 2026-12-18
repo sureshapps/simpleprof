@@ -1,2 +1,6 @@
 node_modules/
 data/
+.vercel/
+.env*
+public/icons.js
+public/font.woff2

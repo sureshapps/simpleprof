@@ -2,25 +2,49 @@ import express from "express";
 import multer from "multer";
 import fs from "node:fs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
+import { createClient } from "@libsql/client";
 import * as icons from "simple-icons";
 import defaults from "./defaults.json" with { type: "json" };
 const app = express();
-fs.mkdirSync("data/images", { recursive: true });
-if (!process.env.ADMIN_PASSWORD && !fs.existsSync("data/password"))
-  fs.writeFileSync("data/password", randomBytes(18).toString("hex"), {
-    mode: 0o600,
-  });
-const key = Buffer.from(
-  "Bearer " +
-    (process.env.ADMIN_PASSWORD ||
-      fs.readFileSync("data/password", "utf8").trim()),
-);
-const db = new DatabaseSync("data/profile.sqlite");
-db.exec(
-  "CREATE TABLE IF NOT EXISTS profile(id INTEGER PRIMARY KEY,content TEXT); CREATE TABLE IF NOT EXISTS subscribers(email TEXT PRIMARY KEY)",
-);
+const { VERCEL, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN } = process.env;
+const local = !VERCEL && !TURSO_DATABASE_URL;
+let password = process.env.ADMIN_PASSWORD;
+if (local) {
+  fs.mkdirSync("data", { recursive: true });
+  if (!password) {
+    if (!fs.existsSync("data/password"))
+      fs.writeFileSync("data/password", randomBytes(18).toString("hex"), {
+        mode: 0o600,
+      });
+    password = fs.readFileSync("data/password", "utf8").trim();
+  }
+}
+const key = password && Buffer.from("Bearer " + password);
+const db = local
+  ? createClient({ url: "file:data/profile.sqlite" })
+  : TURSO_DATABASE_URL && TURSO_AUTH_TOKEN
+    ? createClient({ url: TURSO_DATABASE_URL, authToken: TURSO_AUTH_TOKEN })
+    : null;
+let ready;
+async function query(sql, ...args) {
+  ready ??= db
+    .batch(
+      [
+        "CREATE TABLE IF NOT EXISTS profile(id INTEGER PRIMARY KEY,content TEXT)",
+        "CREATE TABLE IF NOT EXISTS subscribers(email TEXT PRIMARY KEY)",
+        "CREATE TABLE IF NOT EXISTS images(path TEXT PRIMARY KEY,photo BLOB)",
+      ],
+      "write",
+    )
+    .catch((error) => {
+      ready = undefined;
+      throw error;
+    });
+  await ready;
+  return (await db.execute({ sql, args })).rows;
+}
 function admin(req, res, next) {
+  if (!key) return res.status(503).send("Set ADMIN_PASSWORD on the server.");
   const auth = Buffer.from(req.get("authorization") || "");
   if (auth.length !== key.length || !timingSafeEqual(auth, key))
     return res.sendStatus(401);
@@ -35,19 +59,19 @@ app.use((req, res, next) => {
   next();
 });
 app.use(express.json(), express.static("public"));
-app.get("/admin", (req, res) =>
-  res.sendFile("public/admin.html", { root: "." }),
-);
-app.use("/images", express.static("data/images"));
-app.get("/icons.js", (req, res) =>
-  res.sendFile("node_modules/lucide/dist/umd/lucide.min.js", { root: "." }),
-);
-app.get("/font.woff2", (req, res) =>
-  res.sendFile(
-    "node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2",
-    { root: "." },
-  ),
-);
+app.get("/admin", (req, res) => res.redirect("/admin.html"));
+if (local) app.use("/images", express.static("data/images"));
+app.use(["/api", "/images"], (req, res, next) => {
+  if (!db && req.originalUrl.split("?")[0] !== "/api/profile")
+    return res.status(503).send("Configure Turso database credentials.");
+  if (!db && req.method !== "GET") return res.sendStatus(503);
+  next();
+});
+app.get("/images/:name", async (req, res) => {
+  const [row] = await query("SELECT photo FROM images WHERE path=?", req.path);
+  if (!row) return res.sendStatus(404);
+  res.type("jpg").send(Buffer.from(row.photo));
+});
 for (const name of Object.keys(defaults["Social links"])) {
   const icon = icons["si" + name[0] + name.slice(1).toLowerCase()];
   app.get("/" + name + ".svg", (req, res) =>
@@ -61,13 +85,10 @@ for (const name of Object.keys(defaults["Social links"])) {
       ),
   );
 }
-app.get("/api/profile", (req, res) =>
-  res.json(
-    JSON.parse(
-      db.prepare("SELECT content FROM profile").get()?.content || "null",
-    ) || defaults,
-  ),
-);
+app.get("/api/profile", async (req, res) => {
+  const [row] = db ? await query("SELECT content FROM profile WHERE id=1") : [];
+  res.json(row ? JSON.parse(row.content) : defaults);
+});
 function valid(group, k, v, original) {
   if (typeof original === "boolean") return typeof v === "boolean";
   if (typeof v !== "string" || v.length > 5000) return false;
@@ -85,7 +106,7 @@ function valid(group, k, v, original) {
     );
   return true;
 }
-app.put("/api/profile", admin, (req, res) => {
+app.put("/api/profile", admin, async (req, res) => {
   const profile = {};
   for (const [group, fields] of Object.entries(defaults)) {
     profile[group] = {};
@@ -96,7 +117,8 @@ app.put("/api/profile", admin, (req, res) => {
       profile[group][k] = v;
     }
   }
-  db.prepare("INSERT OR REPLACE INTO profile VALUES(1,?)").run(
+  await query(
+    "INSERT OR REPLACE INTO profile VALUES(1,?)",
     JSON.stringify(profile),
   );
   res.sendStatus(200);
@@ -104,16 +126,17 @@ app.put("/api/profile", admin, (req, res) => {
 app.post(
   "/api/image",
   admin,
-  multer({ limits: { fileSize: 5000000, files: 1 } }).single("image"),
-  (req, res) => {
+  multer({ limits: { fileSize: 3000000, files: 1 } }).single("image"),
+  async (req, res) => {
     const bytes = req.file?.buffer;
-    if (bytes?.readUInt16BE(0) !== 0xffd8) return res.sendStatus(400);
+    if (!bytes || bytes.length < 2 || bytes.readUInt16BE(0) !== 0xffd8)
+      return res.sendStatus(400);
     const path = "/images/" + randomBytes(16).toString("hex") + ".jpg";
-    fs.writeFileSync("data" + path, bytes);
+    await query("INSERT INTO images VALUES(?,?)", path, bytes);
     res.json({ path });
   },
 );
-app.post("/api/subscribe", (req, res) => {
+app.post("/api/subscribe", async (req, res) => {
   const email = req.body?.email;
   if (
     typeof email !== "string" ||
@@ -121,14 +144,16 @@ app.post("/api/subscribe", (req, res) => {
     !/^\S+@[^@\s]+\.\S+$/.test(email)
   )
     return res.sendStatus(400);
-  db.prepare("INSERT OR IGNORE INTO subscribers VALUES(?)").run(
+  await query(
+    "INSERT OR IGNORE INTO subscribers VALUES(?)",
     email.toLowerCase(),
   );
   res.sendStatus(200);
 });
-app.get("/api/subscribers", admin, (req, res) =>
+app.get("/api/subscribers", admin, async (req, res) =>
   res
     .set("Cache-Control", "no-store")
-    .json(db.prepare("SELECT email FROM subscribers").all()),
+    .json(await query("SELECT email FROM subscribers")),
 );
-app.listen(process.env.PORT || 3000);
+export default app;
+if (!VERCEL) app.listen(process.env.PORT || 3000);

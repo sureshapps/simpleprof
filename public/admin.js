@@ -13,7 +13,7 @@ async function api(path, options = {}) {
     throw Error(
       response.status === 401
         ? "Incorrect password"
-        : response.status === 400
+        : response.status === 503 || response.status === 400
           ? await response.text()
           : "Request failed",
     );
