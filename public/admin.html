@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Profile editor</title>
+    <link rel="stylesheet" href="/style.css" />
+    <style>
+      main {
+        max-width: 650px;
+        font-size: 16px;
+      }
+      details,
+      form {
+        padding: 18px;
+        margin-bottom: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 19px;
+      }
+      label {
+        display: block;
+        margin-top: 16px;
+      }
+      input[type="checkbox"] {
+        width: auto;
+        margin-left: 12px;
+      }
+      input[type="color"] {
+        height: 48px;
+        padding: 4px;
+      }
+      img {
+        width: 90px;
+        border-radius: 12px;
+      }
+      textarea {
+        min-height: 100px;
+      }
+      footer {
+        position: sticky;
+        bottom: 0;
+        background: #16123a;
+        padding: 14px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      button.cta {
+        padding: 12px 24px;
+        flex: none;
+      }
+      header {
+        margin: 20px 0;
+      }
+      h1 {
+        font-size: 32px;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow: auto;
+      }
+    </style>
+    <script defer src="/admin.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Profile editor</h1>
+        <a href="/">View profile ↗</a>
+      </header>
+      <form class="glass">
+        <label
+          >Admin password<input
+            type="password"
+            required
+            autocomplete="current-password" /></label
+        ><button class="cta">Sign in</button><output></output>
+      </form>
+      <div hidden id="editor">
+        <p>
+          Use HTTPS links or upload photos. Leave a card URL blank to show its
+          details. Clear a social link to hide it.
+        </p>
+        <div id="fields"></div>
+        <details class="glass">
+          <summary>Subscribers</summary>
+          <pre></pre>
+        </details>
+        <footer>
+          <button class="cta" id="save">Save changes</button
+          ><output id="status" role="status"></output>
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>

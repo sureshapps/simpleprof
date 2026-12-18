@@ -1,0 +1,149 @@
+const $ = (selector) => document.querySelector(selector);
+const form = $("form"),
+  report = (message) => ($("#status").textContent = message);
+let password,
+  profile,
+  pending = 0;
+async function api(path, options = {}) {
+  const response = await fetch("/api/" + path, {
+    ...options,
+    headers: { ...options.headers, Authorization: "Bearer " + password },
+  });
+  if (!response.ok)
+    throw Error(
+      response.status === 401
+        ? "Incorrect password"
+        : response.status === 400
+          ? await response.text()
+          : "Request failed",
+    );
+  return response;
+}
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  password = form.querySelector("input").value;
+  try {
+    const subscribers = await (await api("subscribers")).json();
+    $("pre").textContent =
+      subscribers.map((s) => s.email).join("\n") || "No subscribers yet";
+    profile = await (await api("profile")).json();
+    for (const [group, fields] of Object.entries(profile)) {
+      const panel = document.createElement("details");
+      panel.className = "glass";
+      panel.open = group === "Profile";
+      const title = document.createElement("summary");
+      title.textContent = group;
+      panel.append(title);
+      for (const k of Object.keys(fields)) field(panel, group, k, fields);
+      $("#fields").append(panel);
+    }
+    form.reset();
+    form.hidden = true;
+    $("#editor").hidden = false;
+  } catch (error) {
+    $("output").textContent = error.message;
+  }
+};
+function field(panel, group, k, fields) {
+  const label = document.createElement("label");
+  label.textContent = k;
+  const input = document.createElement(
+    ["Story", "Details", "Bio"].includes(k)
+      ? "textarea"
+      : k === "Icon"
+        ? "select"
+        : "input",
+  );
+  if (k === "Icon")
+    for (const name of [
+      "ShoppingBag",
+      "Plane",
+      "Camera",
+      "Heart",
+      "Music",
+      "BookOpen",
+      "MapPin",
+      "Video",
+      "Link",
+      "Globe",
+      "Gift",
+      "Star",
+      "Coffee",
+      "Mail",
+    ])
+      input.add(new Option(name, name));
+  if (group === "Colors") input.type = "color";
+  if (k === "Verified") {
+    input.type = "checkbox";
+    input.checked = fields[k];
+  } else input.value = fields[k];
+  label.append(input);
+  panel.append(label);
+  input.oninput = () => {
+    fields[k] = k === "Verified" ? input.checked : input.value;
+    report("Unsaved changes");
+  };
+  if (!k.endsWith("image")) return;
+  const img = document.createElement("img"),
+    file = document.createElement("input");
+  img.src = input.value;
+  input.onchange = () => (img.src = input.value);
+  file.type = "file";
+  file.accept = "image/*";
+  file.setAttribute("aria-label", "Upload " + k);
+  panel.append(img, file);
+  file.onchange = async () => {
+    if (!file.files.length) return;
+    pending++;
+    file.disabled = true;
+    report("Uploading…");
+    try {
+      const bitmap = await createImageBitmap(file.files[0]);
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+      canvas.width = bitmap.width * scale;
+      canvas.height = bitmap.height * scale;
+      canvas
+        .getContext("2d")
+        .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const body = new FormData();
+      body.append(
+        "image",
+        await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/jpeg", 0.92),
+        ),
+        "photo.jpg",
+      );
+      const { path } = await (
+        await api("image", { method: "POST", body })
+      ).json();
+      input.value = path;
+      input.oninput();
+      img.src = path;
+    } catch {
+      report("Upload failed. Try a smaller photo.");
+    } finally {
+      pending--;
+      file.disabled = false;
+    }
+  };
+}
+$("#save").onclick = async () => {
+  if (pending) return report("Wait for uploads to finish.");
+  const body = JSON.stringify(profile);
+  try {
+    await api("profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
+    report(
+      body === JSON.stringify(profile)
+        ? "Saved to live profile"
+        : "Unsaved changes",
+    );
+  } catch (error) {
+    report(error.message);
+  }
+};
