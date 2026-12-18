@@ -19,3 +19,16 @@ For persistent edits, create a Turso database and database token. In Vercel proj
 - ADMIN_PASSWORD — a long random password for /admin
 
 Use separate credentials and databases for previews. Never commit these values. With no database configured Vercel serves the bundled profile read-only. Tables are created automatically. Profile data, uploaded JPEGs (up to 3 MB each after resizing), and subscribers share the hosted SQLite-compatible database. Existing local data is not transferred. Local development without Turso still uses data/profile.sqlite and supports previous files in data/images.
+
+## Sample database
+
+[sample.sql](sample.sql) creates the three tables and inserts the Sofia Lane profile if row 1 is missing. It preserves existing edits and leaves subscribers and uploads untouched. This step is optional.
+
+For local SQLite, run from the repository root with the SQLite CLI installed.
+
+```sh
+mkdir -p data
+sqlite3 data/profile.sqlite < sample.sql
+```
+
+For Turso, paste the file into your database's SQL console or run `turso db shell YOUR_DATABASE_NAME < sample.sql`.
