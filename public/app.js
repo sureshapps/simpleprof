@@ -13,8 +13,29 @@ dialog.querySelector("button").onclick = () => dialog.close();
 dialog.onclick = (e) => {
   if (e.target === dialog) dialog.close();
 };
-async function render() {
-  const data = await (await fetch("/api/profile")).json();
+let lastProfile,
+  requestId = 0,
+  playing;
+async function refresh() {
+  const id = ++requestId;
+  try {
+    const response = await fetch("/api/profile", { cache: "no-store" });
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    const serialized = JSON.stringify(data);
+    if (id !== requestId || serialized === lastProfile) return;
+    playing?.pause();
+    render(data);
+    lastProfile = serialized;
+  } catch {
+    if (!lastProfile && id === requestId) {
+      main.innerHTML =
+        '<p>Could not load the profile.</p><button class="cta">Try again</button>';
+      main.querySelector("button").onclick = refresh;
+    }
+  }
+}
+function render(data) {
   for (const [key, value] of Object.entries(data.Colors))
     document.documentElement.style.setProperty("--" + key, value);
   const { Profile: p, Feature: f, Music: m, Newsletter: n, Gallery: g } = data;
@@ -103,6 +124,7 @@ ${action(m["Audio URL"] ? { URL: "" } : m, `<img src="${esc(m["Album image"])}" 
   });
   if (m["Audio URL"] || !m.URL) {
     const audio = new Audio();
+    playing = audio;
     audio.onpause = audio.onended = () =>
       (main.querySelector(".music i").innerHTML = icon("Play"));
     on(".music", async () => {
@@ -117,4 +139,14 @@ ${action(m["Audio URL"] ? { URL: "" } : m, `<img src="${esc(m["Album image"])}" 
     });
   }
 }
-render();
+if ("BroadcastChannel" in window) {
+  const channel = new BroadcastChannel("profile");
+  channel.onmessage = refresh;
+}
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) refresh();
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refresh();
+});
+refresh();

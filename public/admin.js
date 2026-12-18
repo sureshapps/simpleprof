@@ -6,9 +6,23 @@ let password,
   pending = 0;
 async function api(path, options = {}) {
   const response = await fetch("/api/" + path, {
+    cache: "no-store",
     ...options,
     headers: { ...options.headers, Authorization: "Bearer " + password },
   });
+  if (
+    response.status === 400 &&
+    response.headers.get("content-type")?.includes("application/json")
+  ) {
+    const { group, field, message } = await response.json();
+    const input = controls.get(group + "/" + field);
+    if (input) {
+      input.closest("details").open = true;
+      input.focus();
+      input.scrollIntoView({ block: "center" });
+    }
+    throw Error(message);
+  }
   if (!response.ok)
     throw Error(
       response.status === 401
@@ -44,6 +58,7 @@ form.onsubmit = async (e) => {
     $("output").textContent = error.message;
   }
 };
+const controls = new Map();
 function field(panel, group, k, fields) {
   const label = document.createElement("label");
   label.textContent = k;
@@ -77,12 +92,16 @@ function field(panel, group, k, fields) {
     input.type = "checkbox";
     input.checked = fields[k];
   } else input.value = fields[k];
+  controls.set(group + "/" + k, input);
   label.append(input);
   panel.append(label);
   input.oninput = () => {
     fields[k] = k === "Verified" ? input.checked : input.value;
     report("Unsaved changes");
   };
+  if (group === "Social links" || k.endsWith("URL") || k.endsWith("image")) {
+    input.onblur = () => normalizeLink(k, input);
+  }
   if (!k.endsWith("image")) return;
   const img = document.createElement("img"),
     file = document.createElement("input");
@@ -121,23 +140,46 @@ function field(panel, group, k, fields) {
       input.value = path;
       input.oninput();
       img.src = path;
-    } catch {
-      report("Upload failed. Try a smaller photo.");
+    } catch (error) {
+      report("Upload failed. " + error.message);
     } finally {
       pending--;
       file.disabled = false;
     }
   };
 }
+function normalizeLink(k, input) {
+  let value = input.value.trim();
+  if (k === "X" && /^@?[a-z0-9_]{1,15}$/i.test(value))
+    value = "https://x.com/" + value.replace(/^@/, "");
+  else if (k === "Contact URL" && /^[^\s@:]+@[^\s@]+\.[^\s@]+$/.test(value))
+    value = "mailto:" + value;
+  else if (/^[a-z0-9.-]+\.[a-z]{2,}(?:[/?#]|$)/i.test(value))
+    value = "https://" + value;
+  if (input.value !== value) {
+    input.value = value;
+    input.oninput();
+  }
+}
 $("#save").onclick = async () => {
   if (pending) return report("Wait for uploads to finish.");
   const body = JSON.stringify(profile);
+  $("#save").disabled = true;
+  report("Saving…");
   try {
     await api("profile", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body,
     });
+    const published = await fetch("/api/profile", { cache: "no-store" });
+    if (!published.ok || JSON.stringify(await published.json()) !== body)
+      throw Error("Could not verify the live profile. Please retry.");
+    if ("BroadcastChannel" in window) {
+      const channel = new BroadcastChannel("profile");
+      channel.postMessage("saved");
+      channel.close();
+    }
     report(
       body === JSON.stringify(profile)
         ? "Saved to live profile"
@@ -145,5 +187,7 @@ $("#save").onclick = async () => {
     );
   } catch (error) {
     report(error.message);
+  } finally {
+    $("#save").disabled = false;
   }
 };

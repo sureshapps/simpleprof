@@ -74,12 +74,18 @@ app.use((req, res, next) => {
   );
   next();
 });
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+});
 app.use(express.json(), express.static("public"));
 app.get("/admin", (req, res) => res.redirect("/admin.html"));
 if (local) app.use("/images", express.static("data/images"));
 app.use(["/api", "/images"], (req, res, next) => {
   if (!db && req.originalUrl.split("?")[0] !== "/api/profile")
-    return res.status(503).send("Configure Turso database credentials.");
+    return res
+      .status(503)
+      .send("Set TURSO_AUTH_TOKEN in Vercel and redeploy to enable editing.");
   if (!db && req.method !== "GET") return res.sendStatus(503);
   next();
 });
@@ -129,7 +135,9 @@ app.put("/api/profile", admin, async (req, res) => {
     for (const [k, original] of Object.entries(fields)) {
       const v = req.body?.[group]?.[k];
       if (!valid(group, k, v, original))
-        return res.status(400).send("Check " + group + " / " + k);
+        return res
+          .status(400)
+          .json({ group, field: k, message: "Check " + group + " / " + k });
       profile[group][k] = v;
     }
   }
@@ -171,5 +179,25 @@ app.get("/api/subscribers", admin, async (req, res) =>
     .set("Cache-Control", "no-store")
     .json(await query("SELECT email FROM subscribers")),
 );
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  if (error instanceof multer.MulterError)
+    return res.status(400).send("Choose a photo under 3 MB.");
+  if (error.status === 400 || error.status === 413)
+    return res.status(error.status).send("Check the request format and size.");
+  console.error(
+    "Request failed",
+    req.method,
+    req.path,
+    error.code || error.name,
+  );
+  res
+    .status(503)
+    .send(
+      local
+        ? "Database unavailable. Check the server logs."
+        : "Database unavailable. Check the Turso URL and read/write token in Vercel, then redeploy.",
+    );
+});
 export default app;
 if (!VERCEL) app.listen(process.env.PORT || 3000);
