@@ -68,6 +68,12 @@ form.onsubmit = async (e) => {
       const title = document.createElement("summary");
       title.textContent = group;
       panel.append(title);
+      if (group === "Charts") {
+        const hint = document.createElement("p");
+        hint.textContent =
+          "Separate entries with commas. Enter five skills and five creativity categories (up to 24 characters each). Design shares must total 100. Use seven months (up to three characters each) with seven scores per role. All values are whole numbers from 0 to 100.";
+        panel.append(hint);
+      }
       for (const k of Object.keys(fields)) field(panel, group, k, fields);
       $("#fields").append(panel);
     }
@@ -112,7 +118,7 @@ function field(panel, group, k, fields) {
     ])
       input.add(new Option(name, name));
   if (group === "Colors") input.type = "color";
-  if (k === "Verified") {
+  if (typeof fields[k] === "boolean") {
     input.type = "checkbox";
     input.checked = fields[k];
   } else input.value = fields[k];
@@ -120,7 +126,7 @@ function field(panel, group, k, fields) {
   label.append(input);
   panel.append(label);
   input.oninput = () => {
-    fields[k] = k === "Verified" ? input.checked : input.value;
+    fields[k] = typeof fields[k] === "boolean" ? input.checked : input.value;
     report("Unsaved changes");
   };
   if (group === "Social links" || k.endsWith("URL") || k.endsWith("image")) {

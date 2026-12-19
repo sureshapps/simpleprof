@@ -145,7 +145,7 @@ async function readProfile() {
   const { themeVersion, ...profile } = JSON.parse(row.content);
   if (themeVersion === 3) {
     profile.Profile = { ...defaults.Profile, ...profile.Profile };
-    return profile;
+    return { ...defaults, ...profile };
   }
   // Only replace stock values. Older profiles may have different sets of fields.
   const ivoryPalette = {
@@ -261,6 +261,20 @@ app.get("/api/profile", async (req, res) => {
 function valid(group, k, v, original) {
   if (typeof original === "boolean") return typeof v === "boolean";
   if (typeof v !== "string" || v.length > 5000) return false;
+  if (group === "Charts") {
+    const items = v.split(",").map((item) => item.trim());
+    const count = ["Months", "Developer", "Designer"].includes(k) ? 7 : 5;
+    if (items.length !== count || items.some((item) => !item)) return false;
+    if (k === "Months") return items.every((item) => item.length <= 3);
+    if (["Skills", "Creativity"].includes(k))
+      return items.every((item) => item.length <= 24);
+    if (!items.every((item) => /^\d{1,3}$/.test(item) && Number(item) <= 100))
+      return false;
+    return (
+      k !== "Design shares" ||
+      items.reduce((sum, item) => sum + Number(item), 0) === 100
+    );
+  }
   if (group === "Colors") return /^#[a-f0-9]{6}$/i.test(v);
   if (["Logo image", "Background image"].includes(k) && !v) return true;
   if (k === "Logo image" && /^\/[\w-]+\.(?:png|webp|jpe?g)$/i.test(v))

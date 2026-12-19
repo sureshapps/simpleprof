@@ -14,6 +14,16 @@
     "Story": "Hi, I’m Sofia! I started documenting my travels to remember the little things — a quiet café, the color of the sea, a favorite outfit. Now I share those moments here along with my guides and editing tips.",
     "Background image": ""
   },
+  "Charts": {
+    "Show sample data label": true,
+    "Skills": "JavaScript, React, Node.js, SQL, CSS",
+    "Skill scores": "92, 84, 78, 70, 96",
+    "Creativity": "UI design, Branding, Motion, Illustration, UX design",
+    "Design shares": "32, 24, 12, 8, 24",
+    "Months": "Jan, Feb, Mar, Apr, May, Jun, Jul",
+    "Developer": "68, 72, 83, 90, 80, 81, 88",
+    "Designer": "45, 41, 53, 65, 59, 49, 54"
+  },
   "Colors": {
     "Background": "#eff5ff",
     "Wave": "#d1e6ff",
