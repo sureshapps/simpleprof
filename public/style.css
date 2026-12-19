@@ -109,14 +109,8 @@ img {
 .cta {
   font-style: normal;
   border-radius: 4em;
-  background: var(--blue);
-  color: white;
   font-weight: 650;
   padding: 0.8em 1.6em;
-  box-shadow:
-    0 0.35em 0.82em var(--shade),
-    inset 0 2px 3px #fffa,
-    inset 0 -2px 3px #0038bd55;
 }
 .cta svg {
   width: 1.18em;
@@ -414,12 +408,8 @@ nav .TikTok img {
 .link svg:first-child {
   height: 4.7cqw;
   width: 4.7cqw;
-  color: var(--Accent);
-  filter: drop-shadow(0 0.16em 0.25em var(--shade));
+
   stroke-width: 2.25;
-}
-.link:nth-child(2) svg:first-child {
-  color: var(--Highlight);
 }
 .feature,
 .video,
@@ -462,8 +452,6 @@ nav .TikTok img {
 }
 .feature small {
   font-size: 0.94em;
-  background: var(--blue);
-  color: white;
   font-weight: 650;
   padding: 0.45em 1em;
   border-radius: 2em;
@@ -873,25 +861,21 @@ section > button {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: color-mix(in srgb, var(--Ink) 80%, var(--Accent));
-  transition:
-    transform 0.42s cubic-bezier(0.22, 0.82, 0.25, 1.2),
-    color 0.25s;
+  transform: scale(0.72);
+  transition: transform 0.42s cubic-bezier(0.22, 0.82, 0.25, 1.2);
 }
-.tab-icon::before,
-.tab-icon::after {
-  content: "";
-  position: absolute;
-  border-radius: inherit;
-  inset: 0;
-  transform: scale(0.25);
-  opacity: 0;
-  transition:
-    transform 0.35s,
-    opacity 0.22s;
+.tab-icon svg {
+  width: 48%;
+  height: 48%;
+  stroke-width: 2.2;
 }
-.tab-icon::before {
-  background: conic-gradient(
+.tabbar a[aria-current] .tab-icon {
+  transform: translateY(var(--lift));
+}
+
+/* Keep the glass face inside the rim, leaving photo and video content visible. */
+.profile {
+  --rim: conic-gradient(
     from -35deg,
     #fff,
     #92b6df 11%,
@@ -907,52 +891,49 @@ section > button {
     #fff2dc 83%,
     #fff 91%
   );
-  box-shadow:
-    inset 0 0 0 1px #ffffffc9,
-    0 0 0 1px #3863a738,
-    0 5px 10px #16498838;
 }
-.tab-icon::after {
-  inset: 5%;
+.profile
+  :is(
+    .cta,
+    button.glass,
+    a.glass,
+    .video i,
+    .close,
+    .photo-controls button,
+    .tab-icon
+  ) {
+  color: white;
+  border: 2px solid transparent;
   background:
     radial-gradient(
-      ellipse 85% 65% at 37% -15%,
-      #fff9,
-      #ffffff26 87%,
-      transparent 94%
-    ),
-    radial-gradient(ellipse 65% 35% at 54% 107%, #99eeffb3, transparent),
-    linear-gradient(173deg, transparent 30%, #02256859 60%, transparent 90%),
-    var(--blue);
+        ellipse 85% 65% at 37% -15%,
+        #fff9,
+        #ffffff26 87%,
+        transparent 94%
+      )
+      padding-box,
+    radial-gradient(ellipse 65% 35% at 54% 107%, #99eeffb3, transparent)
+      padding-box,
+    linear-gradient(173deg, transparent 15%, #02256870 57%, transparent 95%)
+      padding-box,
+    var(--blue) padding-box,
+    var(--rim) border-box;
   box-shadow:
     inset 0 0 0 1px #ffffff75,
     inset 0 3px 6px #00318b40,
-    inset 0 -2px 5px #c3edff94;
+    inset 0 -2px 5px #c3edff94,
+    0 0 0 1px #3863a738,
+    0 5px 10px #16498838;
+  text-shadow: 0 1px 2px #002d8477;
 }
-.tabbar a[aria-current] .tab-icon svg {
+.profile
+  :is(.cta, button.glass, a.glass, .video i, .photo-controls, .tab-icon)
+  svg {
   filter: drop-shadow(0 1px 1px #002d8466);
 }
-.tab-icon svg {
-  position: relative;
-  z-index: 1;
-  width: 43%;
-  height: 43%;
-  stroke-width: 2.2;
-}
-.tabbar a:not([aria-current]) .tab-icon {
-  background: radial-gradient(circle, #ffffffaa, transparent 70%);
-}
-.tabbar a:is(:hover, :focus-visible) .tab-icon {
-  color: var(--Accent);
-}
-.tabbar a[aria-current] .tab-icon {
-  transform: translateY(var(--lift));
-  color: white;
-}
-.tabbar a[aria-current] .tab-icon::before,
-.tabbar a[aria-current] .tab-icon::after {
-  transform: scale(1);
-  opacity: 1;
+.profile :is(.gallery button, .video, .feature) {
+  border-color: transparent;
+  background: var(--rim) border-box;
 }
 .tab-label {
   position: absolute;
@@ -976,9 +957,7 @@ section > button {
 @media (prefers-reduced-motion: reduce) {
   .tabbar a,
   .tabbar a::before,
-  .tabbar span,
-  .tab-icon::before,
-  .tab-icon::after {
+  .tabbar span {
     transition: none !important;
   }
 }
@@ -989,6 +968,7 @@ section > button {
   margin-top: 14px;
 }
 .photo-controls button {
+  border-radius: 50%;
   width: 44px;
   height: 44px;
 }
