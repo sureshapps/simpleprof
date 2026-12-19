@@ -23,3 +23,7 @@ Use separate credentials and databases for previews. Never commit passwords or t
 ## Local SQLite
 
 The supplied sureshpro.db is an empty SQLite template. The app copies it to data/sureshpro.db on first local startup and creates the tables on first use. Existing data/profile.sqlite installations keep their database. The app displays defaults.json until you save a profile in /admin. No demo rows are inserted. Keep the tracked template empty and back up the private working database under data/.
+
+## Check a deployment
+
+Open /api/status on the same domain as the public page. Expect deployment "production", target "Turso / sureshpro", connected true and profile "saved" after the first successful edit. The check reads the profile table. It does not expose credentials or subscriber data. A connected database with "defaults" has no profile at id 1. Confirm the editor and public site use the same deployment and database before replacing any data. If a token is missing or denied, set TURSO_AUTH_TOKEN for Production to a read/write token for the selected database and redeploy. The save confirmation checks an unauthenticated read of /api/profile.

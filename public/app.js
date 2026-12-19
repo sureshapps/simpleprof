@@ -150,3 +150,8 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refresh();
 });
 refresh();
+
+// Also pick up edits from a separate browser or device.
+setInterval(() => {
+  if (!document.hidden && !dialog.open) refresh();
+}, 30000);

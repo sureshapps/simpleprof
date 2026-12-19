@@ -33,6 +33,26 @@ async function api(path, options = {}) {
     );
   return response;
 }
+async function checkDatabase() {
+  const output = $("#database");
+  try {
+    const response = await fetch("/api/status", { cache: "no-store" });
+    const info = await response.json();
+    const message = info.connected
+      ? info.profile === "saved"
+        ? "Reading saved profile"
+        : "No profile saved yet"
+      : info.message;
+    output.textContent = [info.deployment, info.target, message].join(" · ");
+    if (info.deployment === "preview")
+      output.textContent +=
+        ". This is a preview. Open the production editor to update the live site.";
+  } catch {
+    output.textContent =
+      "Database check failed. Check that /api/status is deployed.";
+  }
+}
+checkDatabase();
 form.onsubmit = async (e) => {
   e.preventDefault();
   password = form.querySelector("input").value;
@@ -173,8 +193,13 @@ $("#save").onclick = async () => {
       body,
     });
     const published = await fetch("/api/profile", { cache: "no-store" });
-    if (!published.ok || JSON.stringify(await published.json()) !== body)
+    if (
+      !published.ok ||
+      published.headers.get("X-Profile-Source") !== "saved" ||
+      JSON.stringify(await published.json()) !== body
+    )
       throw Error("Could not verify the live profile. Please retry.");
+    checkDatabase();
     if ("BroadcastChannel" in window) {
       const channel = new BroadcastChannel("profile");
       channel.postMessage("saved");

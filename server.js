@@ -3,19 +3,25 @@ import multer from "multer";
 import fs from "node:fs";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createClient } from "@libsql/client";
+import { createClient as remoteClient } from "@libsql/client/web";
 import * as icons from "simple-icons";
 import defaults from "./defaults.json" with { type: "json" };
 const app = express();
-const { VERCEL, TURSO_AUTH_TOKEN } = process.env;
-const TURSO_DATABASE_URL =
-  process.env.TURSO_DATABASE_URL ||
-  (VERCEL || TURSO_AUTH_TOKEN
-    ? "libsql://sureshpro-sureshapps.aws-ap-southeast-1.turso.io"
-    : undefined);
+const { VERCEL, VERCEL_ENV } = process.env;
+const setting = (name) =>
+  process.env[name]
+    ?.trim()
+    .replace(/^(['"])(.*)\1$/, "$2")
+    .trim();
+const token = setting("TURSO_AUTH_TOKEN");
+const expectedHost = "sureshpro-sureshapps.aws-ap-southeast-1.turso.io";
+const tursoUrl =
+  setting("TURSO_DATABASE_URL") ||
+  (VERCEL || token ? "libsql://" + expectedHost : undefined);
 const localPath = fs.existsSync("data/profile.sqlite")
   ? "data/profile.sqlite"
   : "data/sureshpro.db";
-const local = !VERCEL && !TURSO_DATABASE_URL;
+const local = !VERCEL && !tursoUrl;
 let password = process.env.ADMIN_PASSWORD;
 if (local) {
   fs.mkdirSync("data", { recursive: true });
@@ -36,11 +42,50 @@ if (local) {
   }
 }
 const key = password && Buffer.from("Bearer " + password);
-const db = local
-  ? createClient({ url: "file:" + localPath })
-  : TURSO_DATABASE_URL && TURSO_AUTH_TOKEN
-    ? createClient({ url: TURSO_DATABASE_URL, authToken: TURSO_AUTH_TOKEN })
-    : null;
+let db, configurationError;
+let target = "Local SQLite";
+if (local) db = createClient({ url: "file:" + localPath });
+else {
+  target = "Turso";
+  try {
+    const url = new URL(tursoUrl.replace(/^libsql:/i, "https:"));
+    if (
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      url.searchParams.has("tls")
+    )
+      throw Error();
+    target =
+      url.hostname === expectedHost
+        ? "Turso / sureshpro"
+        : "Turso / custom database";
+    if (!token)
+      configurationError =
+        "Set TURSO_AUTH_TOKEN in Vercel and redeploy to enable editing.";
+    else db = remoteClient({ url: url.href, authToken: token });
+  } catch {
+    configurationError =
+      "Check TURSO_DATABASE_URL in Vercel. Use the libsql:// database URL and redeploy.";
+  }
+}
+const deployment = VERCEL_ENV || (VERCEL ? "Vercel" : "local");
+function databaseError(error) {
+  if (local) return "Database unavailable. Check the server logs.";
+  const detail = [
+    error.message,
+    error.code,
+    error.cause?.message,
+    error.cause?.status,
+  ].join(" ");
+  if (
+    /401|403|unauthorized|forbidden|readonly|read.only|permission|auth_failed/i.test(
+      detail,
+    )
+  )
+    return "Turso denied access. Check the database and use a valid read/write TURSO_AUTH_TOKEN, then redeploy.";
+  return "Database unavailable. Check the Turso URL and read/write token in Vercel, then redeploy.";
+}
 let ready;
 async function query(sql, ...args) {
   ready ??= db
@@ -81,12 +126,35 @@ app.use("/api", (req, res, next) => {
 app.use(express.json(), express.static("public"));
 app.get("/admin", (req, res) => res.redirect("/admin.html"));
 if (local) app.use("/images", express.static("data/images"));
-app.use(["/api", "/images"], (req, res, next) => {
-  if (!db && req.originalUrl.split("?")[0] !== "/api/profile")
+async function readProfile() {
+  const [row] = await query("SELECT content FROM profile WHERE id=1");
+  return row ? JSON.parse(row.content) : null;
+}
+app.get("/api/status", async (req, res) => {
+  const info = { deployment, target };
+  if (!db)
     return res
       .status(503)
-      .send("Set TURSO_AUTH_TOKEN in Vercel and redeploy to enable editing.");
-  if (!db && req.method !== "GET") return res.sendStatus(503);
+      .json({ ...info, connected: false, message: configurationError });
+  try {
+    const profile = await readProfile();
+    res.json({
+      ...info,
+      connected: true,
+      profile: profile ? "saved" : "defaults",
+    });
+  } catch (error) {
+    res
+      .status(503)
+      .json({ ...info, connected: false, message: databaseError(error) });
+  }
+});
+app.use(["/api", "/images"], (req, res, next) => {
+  if (
+    !db &&
+    !(req.method === "GET" && req.originalUrl.split("?")[0] === "/api/profile")
+  )
+    return res.status(503).send(configurationError);
   next();
 });
 app.get("/images/:name", async (req, res) => {
@@ -108,8 +176,9 @@ for (const name of Object.keys(defaults["Social links"])) {
   );
 }
 app.get("/api/profile", async (req, res) => {
-  const [row] = db ? await query("SELECT content FROM profile WHERE id=1") : [];
-  res.json(row ? JSON.parse(row.content) : defaults);
+  const saved = db ? await readProfile() : null;
+  res.set("X-Profile-Source", saved ? "saved" : "defaults");
+  res.json(saved ?? defaults);
 });
 function valid(group, k, v, original) {
   if (typeof original === "boolean") return typeof v === "boolean";
@@ -191,13 +260,7 @@ app.use((error, req, res, next) => {
     req.path,
     error.code || error.name,
   );
-  res
-    .status(503)
-    .send(
-      local
-        ? "Database unavailable. Check the server logs."
-        : "Database unavailable. Check the Turso URL and read/write token in Vercel, then redeploy.",
-    );
+  res.status(503).send(databaseError(error));
 });
 export default app;
 if (!VERCEL) app.listen(process.env.PORT || 3000);
