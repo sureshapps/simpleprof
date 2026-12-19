@@ -59,10 +59,9 @@ button,
 a,
 .cta,
 small,
-nav,
+nav:where(:not([hidden])),
 header,
 strong,
-.news,
 .music {
   display: flex;
   align-items: center;
@@ -127,6 +126,13 @@ img {
   position: relative;
   isolation: isolate;
   overflow-x: clip;
+}
+.scenery {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
   background:
     radial-gradient(
       ellipse at 50% 35%,
@@ -145,8 +151,8 @@ img {
       var(--Wave)
     );
 }
-.profile:before,
-.profile:after {
+.scenery:before,
+.scenery:after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -154,7 +160,7 @@ img {
   height: min(58vw, 540px);
   pointer-events: none;
 }
-.profile:before {
+.scenery:before {
   background:
     radial-gradient(
       ellipse 17% 54% at 108% 46%,
@@ -175,7 +181,7 @@ img {
     );
   mask-image: linear-gradient(black 42%, transparent);
 }
-.profile:after {
+.scenery:after {
   top: auto;
   bottom: 0;
   height: 18%;
@@ -198,7 +204,7 @@ img {
 .profile main {
   container-type: inline-size;
   width: min(88%, 820px);
-  padding: 0 0 4%;
+  padding: 0 0 calc(114px + env(safe-area-inset-bottom));
   position: relative;
 }
 header {
@@ -521,7 +527,6 @@ nav .TikTok img {
   font-size: 1.5em;
 }
 .link b,
-.news b,
 .music b {
   display: block;
   font-size: 1.27em;
@@ -582,28 +587,6 @@ nav .TikTok img {
 .gallery button:nth-child(4) img {
   object-position: right;
 }
-.news {
-  font-size: 1.85cqw;
-  justify-content: start;
-  padding: 2.4cqw 2cqw 2.4cqw 3cqw;
-  gap: 2cqw;
-  border-radius: 6cqw;
-  margin-top: 3cqw;
-}
-.news b {
-  font-size: 1.38em;
-  margin-bottom: 0.15em;
-}
-.news i {
-  width: 6.5cqw;
-  padding: 0;
-  aspect-ratio: 1;
-  border-radius: 2cqw;
-}
-.news i svg {
-  width: 62%;
-  height: 62%;
-}
 .subscribe {
   display: flex;
   align-items: center;
@@ -622,24 +605,17 @@ select {
 }
 .subscribe input {
   border-radius: 3em;
-  padding-right: 42%;
+
   border: none;
   box-shadow: inset 0 0.15em 0.4em var(--shade);
 }
 .subscribe button {
-  position: absolute;
-  right: 0;
   font-size: 1.05em;
   gap: 0.7em;
 }
 .subscribe output {
-  position: absolute;
-  top: 100%;
   font-size: 0.9em;
   color: #99112a;
-}
-#subscribe {
-  display: none;
 }
 dialog {
   width: min(92%, 460px);
@@ -695,12 +671,6 @@ section .subscribe {
   flex-direction: column;
   gap: 12px;
 }
-section .subscribe button {
-  position: static;
-}
-section .subscribe input {
-  padding-right: 0.9em;
-}
 .admin input,
 .admin textarea,
 .admin select {
@@ -709,7 +679,6 @@ section .subscribe input {
 @media (max-width: 700px) {
   .profile main {
     width: 92%;
-    padding-bottom: 5%;
   }
   .profile header {
     font-size: max(12px, 3cqw);
@@ -836,36 +805,15 @@ section .subscribe input {
   .gallery button:nth-child(5) {
     display: none;
   }
-  .news {
-    font-size: 2.38cqw;
-    gap: 3cqw;
-    padding: 3cqw 2.6cqw 3cqw 4.5cqw;
-    margin-top: 4cqw;
-  }
-  .news i {
-    width: 10cqw;
-    border-radius: 3cqw;
-    flex: none;
-  }
-  .news .subscribe {
-    display: none;
-  }
-  #subscribe {
-    display: flex;
-    margin-left: auto;
-    flex: none;
-    font-size: 1.14em;
-    padding: 0.9em 1.1em;
-  }
 }
-.profile header:before {
+.scenery i {
   content: "";
   position: absolute;
   pointer-events: none;
-  right: 100%;
-  top: 36cqw;
-  width: 48cqw;
-  height: 9cqw;
+  right: 95%;
+  top: min(36vw, 300px);
+  width: min(48vw, 400px);
+  height: min(9vw, 80px);
   border-radius: 10cqw;
   transform: translateX(18%) rotate(-42deg);
   background: linear-gradient(
@@ -884,8 +832,8 @@ section .subscribe input {
   pointer-events: auto;
 }
 @media (max-width: 700px) {
-  .profile header:before {
-    top: 33cqw;
+  .scenery i {
+    top: 33vw;
     transform: translateX(24%) rotate(-42deg);
   }
   .feature span {
@@ -903,7 +851,79 @@ section .subscribe input {
   .shortcut {
     font-size: max(9px, 2.34cqw);
   }
-  .news {
-    font-size: max(9px, 2.38cqw);
-  }
+}
+.liquid-glass {
+  border-radius: 42px;
+  background: color-mix(in srgb, var(--Background) 72%, transparent);
+  -webkit-backdrop-filter: blur(8px) saturate(1.8) brightness(1.15)
+    contrast(1.05);
+  backdrop-filter: blur(8px) saturate(1.8) brightness(1.15) contrast(1.05);
+  backdrop-filter: blur(0.5px) url(#lg-filter) blur(1px) saturate(1.5)
+    brightness(1.1);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.15),
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 12px rgba(255, 255, 255, 0.2),
+    0 8px 32px rgba(0, 0, 0, 0.2);
+}
+.tabbar:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  position: fixed;
+  z-index: 5;
+  width: min(94%, 540px);
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 0;
+  padding: 6px;
+  color: var(--Ink);
+}
+.tabbar button {
+  min-height: 56px;
+  flex-direction: column;
+  border-radius: 36px;
+  padding: 6px 0;
+  gap: 3px;
+  font-size: clamp(10px, 2.8vw, 13px);
+  font-weight: 700;
+}
+.tabbar svg {
+  width: 23px;
+  height: 23px;
+}
+.tabbar span {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tabbar button:hover {
+  background: #fff7;
+}
+.tabbar button[aria-current] {
+  background: var(--blue);
+  color: white;
+  box-shadow: var(--shadow);
+}
+.photo-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+}
+.photo-controls button {
+  width: 44px;
+  height: 44px;
+}
+.explore {
+  display: grid;
+  gap: 12px;
+}
+.explore > * {
+  padding: 14px;
+  justify-content: start;
+}
+html {
+  scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom));
 }

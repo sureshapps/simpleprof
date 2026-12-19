@@ -89,7 +89,51 @@ function render(data) {
        `<button aria-label="View photo ${i + 1}"><img alt="" src="${esc(url)}"></button>`,
    )
    .join("")}</div>
- <div class="news glass"><i class="cta">${icon("Mail")}</i><span><b>${esc(n.Title)}</b>${esc(n.Subtitle)}</span>${subscribeForm}<button id="subscribe" class="cta">${esc(n.Button)} ${icon("ArrowRight")}</button></div>`;
+ `;
+  const bar = document.querySelector(".tabbar");
+  const tabs = [
+    ["House", "Home"],
+    ["Compass", "Explore"],
+    ["CirclePlay", "Video"],
+    ["Images", "Gallery"],
+    ["Mail", n.Button || "Subscribe"],
+  ];
+  bar.innerHTML = tabs
+    .map(
+      ([glyph, label], i) =>
+        `<button ${i === 0 ? 'aria-current="page"' : 'aria-haspopup="dialog"'}>${icon(glyph)}<span>${esc(label)}</span></button>`,
+    )
+    .join("");
+  bar.hidden = false;
+  const [home, explore, video, photos, subscribe] = bar.children;
+  home.onclick = () =>
+    window.scrollTo({
+      top: 0,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  explore.onclick = () => {
+    openBox(`<h2>Explore</h2><div class="explore"></div>`);
+    const list = section.querySelector(".explore");
+    for (const key of ["Feature", "Link 5", "Link 6", "Link 7"]) {
+      list.insertAdjacentHTML(
+        "beforeend",
+        action(
+          key,
+          icon(data[key].Icon || "Compass") + esc(data[key].Title),
+          "glass",
+        ),
+      );
+    }
+    connectDetails(list);
+  };
+  video.onclick = () => main.querySelector(".video").click();
+  photos.onclick = () => showPhoto(0);
+  subscribe.onclick = () =>
+    openBox(
+      `<h2>${esc(n.Title)}</h2><p>${esc(n.Subtitle)}</p>${subscribeForm}`,
+    );
   const on = (selector, fn) => (main.querySelector(selector).onclick = fn);
   on("#share", async () => {
     const url = location.origin + "/";
@@ -128,19 +172,30 @@ function render(data) {
       `<h2>${esc(v.Title)}</h2><video autoplay controls playsinline poster="${esc(v["Poster image"])}" src="${esc(v["Video URL"] || "/diary.mp4")}"></video>`,
     ),
   );
-  main.querySelectorAll("[data-detail]").forEach(
-    (btn) =>
-      (btn.onclick = () => {
-        const item = data[btn.dataset.detail];
-        openBox(
-          `${item === f ? `<img src="${esc(f["Cover image"])}" alt="">` : ""}<h2>${esc(item.Title)}</h2><p>${esc(item.Details)}</p>${item === data["Link 4"] ? subscribeForm : ""}`,
-        );
-      }),
-  );
+  function connectDetails(parent) {
+    parent.querySelectorAll("[data-detail]").forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          const item = data[btn.dataset.detail];
+          openBox(
+            `${item === f ? `<img src="${esc(f["Cover image"])}" alt="">` : ""}<h2>${esc(item.Title)}</h2><p>${esc(item.Details)}</p>${item === data["Link 4"] ? subscribeForm : ""}`,
+          );
+        }),
+    );
+  }
+  connectDetails(main);
+  function showPhoto(index) {
+    const urls = Object.values(g);
+    openBox(
+      `<img src="${esc(urls[index])}" alt="Gallery photo ${index + 1}"><div class="photo-controls"><button aria-label="Previous photo">${icon("ChevronLeft")}</button>${index + 1} / ${urls.length}<button aria-label="Next photo">${icon("ChevronRight")}</button></div>`,
+    );
+    const [prev, next] = section.querySelectorAll("button");
+    prev.onclick = () => showPhoto((index + urls.length - 1) % urls.length);
+    next.onclick = () => showPhoto((index + 1) % urls.length);
+  }
   main
     .querySelectorAll(".gallery button")
-    .forEach((btn) => (btn.onclick = () => openBox(btn.innerHTML)));
-  on("#subscribe", () => openBox(`<h2>${esc(n.Title)}</h2>${subscribeForm}`));
+    .forEach((btn, i) => (btn.onclick = () => showPhoto(i)));
 }
 document.addEventListener("submit", async (event) => {
   const form = event.target;
