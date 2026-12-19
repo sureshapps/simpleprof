@@ -141,7 +141,7 @@ function render(data) {
  <h1>${esc(p.Name)} ${verified}</h1>
  <div class="tag">${esc(p.Tagline)}</div><p>${esc(p.Bio)}</p>
  </div>
- <div class="panel liquid-glass"><h2>${esc(p["Story button"])}</h2><p>${esc(p.Story)}</p></div>
+ <div class="panel liquid-glass story-card"><h2>${esc(p["Story button"])}</h2><p>${esc(p.Story)}</p></div>
  ${data.Charts ? profileCharts(data.Charts) : ""}
  <div class="panel liquid-glass">${music}</div>
  </article>

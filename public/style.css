@@ -1353,10 +1353,15 @@ html.app {
 .chart.liquid-glass {
   border-radius: 1.2em;
 }
-.chart .chart-line {
-  stroke-linecap: round;
+.chart-line-shadow {
+  opacity: 0.32;
+  transform: translateY(2px);
+  filter: blur(1px);
 }
-.chart-line.series-1 {
+.chart-dot {
+  filter: drop-shadow(0 2px 1px #172b5766);
+}
+.series-1 :is(.chart-line-body, .chart-line-glint, .chart-line-shadow) {
   stroke-dasharray: 0.018 0.008;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1385,10 +1390,10 @@ html.app {
 }
 @keyframes chart-sweep {
   from {
-    clip-path: inset(0 100% 0 0);
+    clip-path: inset(-8px 100% -8px -8px);
   }
   to {
-    clip-path: inset(0);
+    clip-path: inset(-8px);
   }
 }
 
@@ -1414,4 +1419,29 @@ html.app {
 [data-chart-value]:focus-visible {
   outline: 2px solid var(--Accent);
   outline-offset: 2px;
+}
+
+.story-card.liquid-glass {
+  color: #f5faff;
+  background:
+    radial-gradient(ellipse at 93% -13%, #6ed7ff99, transparent 45%) padding-box,
+    radial-gradient(ellipse at 14% 120%, #1c97d999, transparent 56%) padding-box,
+    repeating-radial-gradient(
+        ellipse at 112% -65%,
+        transparent 0 16%,
+        #5bc9ff24 20%,
+        #a8e6ff54 21%,
+        #0d39716b 24%,
+        transparent 29%
+      )
+      padding-box,
+    linear-gradient(135deg, #06214e, #092b60 65%, #084679) padding-box,
+    var(--rim) border-box;
+  border: 2px solid transparent;
+  border-radius: clamp(20px, 4cqw, 34px);
+  box-shadow:
+    inset 0 2px 9px #acddff75,
+    inset 0 -8px 18px #00173288,
+    0 7px 20px #143b7540;
+  text-shadow: 0 1px 3px #00132d;
 }

@@ -110,7 +110,11 @@ function profileCharts(data) {
             : `M36 ${y(v)}`,
         )
         .join(" ");
-      return `<path pathLength="1" class="chart-line series-${j}" d="${path}" fill="none" stroke="currentColor" stroke-width="3"/>`;
+      return `<g class="chart-line series-${j}" fill="none" stroke-linecap="round">
+        <path pathLength="1" class="chart-line-shadow" d="${path}" stroke="currentColor" stroke-width="6"/>
+        <path pathLength="1" class="chart-line-body" d="${path}" stroke="currentColor" stroke-width="4.5"/>
+        <path pathLength="1" class="chart-line-glint" d="${path}" stroke="white" stroke-opacity=".64" stroke-width="1.3" transform="translate(0 -1)"/>
+      </g>`;
     })
     .join("");
   const labels = series
@@ -121,10 +125,15 @@ function profileCharts(data) {
           const shift =
             Math.abs(other - v) < 14
               ? v > other || (v === other && j === 0)
-                ? -10
-                : 10
-              : 0;
-          return `<g ${datum(name + " (" + months[i] + ")", v + "/100")} class="chart-value series-${j}" transform="translate(${x(i)} ${y(v) + shift})"><rect x="-13" y="-9" width="26" height="18" rx="5" fill="currentColor" stroke="white"/><text y="4" fill="white">${v}</text></g>`;
+                ? -15
+                : 15
+              : v >= 98
+                ? 15
+                : -15;
+          return `<g ${datum(name + " (" + months[i] + ")", v + "/100")} class="chart-value series-${j}" transform="translate(${x(i)} ${y(v)})">
+            <circle class="chart-dot" r="5" fill="currentColor" stroke="#fff" stroke-width="1.2"/>
+            <ellipse cx="-1.2" cy="-1.5" rx="2" ry="1" fill="white" opacity=".9"/>
+            <g transform="translate(0 ${shift})"><rect x="-13" y="-9" width="26" height="18" rx="5" fill="currentColor" stroke="white"/><text y="4" fill="white">${v}</text></g></g>`;
         })
         .join(""),
     )
