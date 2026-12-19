@@ -1,13 +1,31 @@
 function profileCharts(data) {
   const items = (key) => data[key].split(",").map((value) => value.trim());
   const scores = (key) => items(key).map(Number);
-  const palette = [
-    "color-mix(in srgb, var(--Accent) 75%, var(--Ink))",
-    "var(--Highlight)",
-    "var(--Accent)",
-    "color-mix(in srgb, var(--Wave) 70%, var(--Accent))",
-    "color-mix(in srgb, var(--Highlight) 55%, var(--Wave))",
+  const primary = ["#6956f9", "#9079f6"];
+  const secondary = ["#06c2e6", "#20b6f3"];
+  const info = ["#126de7", "#00ddec"];
+  const success = ["#09a99c", "#50efd9"];
+  const skillsPalette = [
+    info,
+    secondary,
+    success,
+    ["#f2f4f9", "#cfd4de"],
+    ["#363b43", "#4d4c5a"],
   ];
+  const creativityPalette = [
+    primary,
+    ["#f7ae2b", "#ffc42c"],
+    ["#ec1e46", "#ff4767"],
+    success,
+    secondary,
+  ];
+  const gradients = (prefix, palette) =>
+    `<defs>${palette
+      .map(
+        ([start, end], i) =>
+          `<linearGradient id="${prefix}-${i}"><stop stop-color="${start}"/><stop offset="100%" stop-color="${end}"/></linearGradient>`,
+      )
+      .join("")}</defs>`;
   const skills = scores("Skill scores"),
     shares = scores("Design shares");
   const point = (angle, radius) =>
@@ -16,27 +34,24 @@ function profileCharts(data) {
   const polar = skills
     .map((v, i) => {
       const r = v * 0.98;
-      return `<path fill="${palette[i]}" d="M100 100 L${point(i * step, r)} A${r} ${r} 0 0 1 ${point((i + 1) * step, r)}Z"/>`;
+      return `<path fill="url(#skills-${i})" d="M100 100 L${point(i * step, r)} A${r} ${r} 0 0 1 ${point((i + 1) * step, r)}Z"/>`;
     })
     .join("");
   let offset = 0;
   const donut = shares
     .map((v, i) => {
-      const color = palette[i];
-      const slice = `<defs><radialGradient id="slice${i}" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="96">
-    <stop offset="65%" stop-color="${color}" stop-opacity=".6"/><stop offset="100%" stop-color="${color}"/></radialGradient></defs>
-    <circle cx="100" cy="100" r="80" fill="none" stroke="url(#slice${i})" stroke-width="32" pathLength="100" stroke-dasharray="${Math.max(0, v - 0.4)} 100" stroke-dashoffset="${-offset}" transform="rotate(-90 100 100)"/>`;
+      const slice = `    <circle cx="100" cy="100" r="80" fill="none" stroke="url(#creativity-${i})" stroke-width="32" pathLength="100" stroke-dasharray="${Math.max(0, v - 0.4)} 100" stroke-dashoffset="${-offset}" transform="rotate(-90 100 100)"/>`;
       offset += v;
       return slice;
     })
     .join("");
-  function card(title, role, plot, values, colors, unit) {
+  function card(title, role, plot, values, palette, unit) {
     return `<div class="liquid-glass chart"><h2>${title}</h2><div class="chart-role">${role}</div>
-    <svg class="radial-chart" viewBox="0 0 200 200" stroke="white" stroke-width="2" aria-hidden="true">${plot}</svg>
+    <svg class="radial-chart" viewBox="0 0 200 200" stroke="white" stroke-width="2" aria-hidden="true">${gradients(title.toLowerCase(), palette)}${plot}</svg>
     <ul>${items(title)
       .map(
         (name, i) =>
-          `<li><i style="background:${colors[i]}"></i>${esc(name)}<b>${values[i]}${unit}</b></li>`,
+          `<li><i style="background:linear-gradient(90deg,${palette[i].join(",")})"></i>${esc(name)}<b>${values[i]}${unit}</b></li>`,
       )
       .join("")}</ul></div>`;
   }
@@ -83,8 +98,8 @@ function profileCharts(data) {
     .join("");
   return `<div class="charts">
   ${data["Show sample data label"] ? '<span class="sample-note">Sample data</span>' : ""}
-  ${card("Skills", "Developer", polar, skills, palette, "%")}
-  ${card("Creativity", "Designer", donut, shares, palette, "%")}
+  ${card("Skills", "Developer", polar, skills, skillsPalette, "%")}
+  ${card("Creativity", "Designer", donut, shares, creativityPalette, "%")}
   <div class="liquid-glass chart performance"><h2>Performance</h2>
   <div class="chart-role">Monthly scores out of 100</div>
   <div class="series-key">${series.map(({ name }, j) => `<span class="series-${j}"><i></i>${name}</span>`).join("")}</div>

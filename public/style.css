@@ -1337,10 +1337,10 @@ html.app {
   margin-right: 0.4em;
 }
 .series-0 {
-  color: color-mix(in srgb, var(--Accent) 75%, var(--Ink));
+  color: #5944d7;
 }
 .series-1 {
-  color: color-mix(in srgb, var(--Highlight) 65%, var(--Ink));
+  color: #007dba;
 }
 @media (max-width: 360px) {
   .charts {
