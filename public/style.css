@@ -1396,3 +1396,27 @@ html.app {
     clip-path: inset(0);
   }
 }
+
+.panel.liquid-glass,
+.work.liquid-glass,
+.chart-tooltip.liquid-glass {
+  border-radius: 1.2em;
+}
+.chart-tooltip {
+  position: fixed;
+  z-index: 20;
+  max-width: calc(100vw - 16px);
+  padding: 8px 13px;
+  background-color: color-mix(in srgb, var(--Card) 80%, transparent);
+  color: var(--Ink);
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: none;
+}
+[data-chart-value] {
+  cursor: pointer;
+}
+[data-chart-value]:focus-visible {
+  outline: 2px solid var(--Accent);
+  outline-offset: 2px;
+}

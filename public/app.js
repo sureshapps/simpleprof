@@ -141,13 +141,13 @@ function render(data) {
  <h1>${esc(p.Name)} ${verified}</h1>
  <div class="tag">${esc(p.Tagline)}</div><p>${esc(p.Bio)}</p>
  </div>
- <div class="panel glass"><h2>${esc(p["Story button"])}</h2><p>${esc(p.Story)}</p></div>
+ <div class="panel liquid-glass"><h2>${esc(p["Story button"])}</h2><p>${esc(p.Story)}</p></div>
  ${data.Charts ? profileCharts(data.Charts) : ""}
- <div class="panel glass">${music}</div>
+ <div class="panel liquid-glass">${music}</div>
  </article>
  <article id="profession">
  <div class="page-title"><h1>Profession</h1></div>
- <div class="work glass"><img src="${esc(portrait)}" alt=""><div><h2>${esc(p.Name)} ${verified}</h2><p>${esc(p.Badge)}</p>${contact}</div></div>
+ <div class="work liquid-glass"><img src="${esc(portrait)}" alt=""><div><h2>${esc(p.Name)} ${verified}</h2><p>${esc(p.Badge)}</p>${contact}</div></div>
  <div class="services">${[1, 3, 6, 4].map((id) => card(id)).join("")}</div>
  </article>
  <article id="social">
@@ -163,7 +163,7 @@ function render(data) {
    .join("")}</nav>
 
  ${card(7)}
- <div class="panel glass"><h2>${esc(n.Title)}</h2><p>${esc(n.Subtitle)}</p>${subscribeForm}</div>
+ <div class="panel liquid-glass"><h2>${esc(n.Title)}</h2><p>${esc(n.Subtitle)}</p>${subscribeForm}</div>
  </article>
  <article id="journey">
  <div class="page-title"><h1>Journey</h1></div>

@@ -28,26 +28,32 @@ function profileCharts(data) {
       .join("")}</defs>`;
   const skills = scores("Skill scores"),
     shares = scores("Design shares");
+  const datum = (label, value) => {
+    const description = esc(label + " · " + value);
+    return `tabindex="0" role="img" aria-label="${description}" data-chart-value="${description}"`;
+  };
+  const skillNames = items("Skills");
+  const creativityNames = items("Creativity");
   const point = (angle, radius) =>
     [100 + Math.sin(angle) * radius, 100 - Math.cos(angle) * radius].join(" ");
   const step = (Math.PI * 2) / skills.length;
   const polar = skills
     .map((v, i) => {
       const r = v * 0.98;
-      return `<path fill="url(#skills-${i})" d="M100 100 L${point(i * step, r)} A${r} ${r} 0 0 1 ${point((i + 1) * step, r)}Z"/>`;
+      return `<path ${datum(skillNames[i], v + "%")} fill="url(#skills-${i})" d="M100 100 L${point(i * step, r)} A${r} ${r} 0 0 1 ${point((i + 1) * step, r)}Z"/>`;
     })
     .join("");
   let offset = 0;
   const donut = shares
     .map((v, i) => {
-      const slice = `    <circle cx="100" cy="100" r="80" fill="none" stroke="url(#creativity-${i})" stroke-width="32" pathLength="100" stroke-dasharray="${Math.max(0, v - 0.4)} 100" stroke-dashoffset="${-offset}" transform="rotate(-90 100 100)"/>`;
+      const slice = `    <circle ${datum(creativityNames[i], v + "%")} cx="100" cy="100" r="80" fill="none" stroke="url(#creativity-${i})" stroke-width="32" pathLength="100" stroke-dasharray="${Math.max(0, v - 0.4)} 100" stroke-dashoffset="${-offset}" transform="rotate(-90 100 100)"/>`;
       offset += v;
       return slice;
     })
     .join("");
   function card(title, role, plot, values, palette, unit) {
     return `<div class="liquid-glass chart"><h2>${title}</h2><div class="chart-role">${role}</div>
-    <svg class="radial-chart" viewBox="0 0 200 200" stroke="white" stroke-width="2" aria-hidden="true">${gradients(title.toLowerCase(), palette)}${plot}</svg>
+    <svg class="radial-chart" viewBox="0 0 200 200" stroke="white" stroke-width="2" role="group" aria-label="${title}">${gradients(title.toLowerCase(), palette)}${plot}</svg>
     <ul>${items(title)
       .map(
         (name, i) =>
@@ -81,7 +87,7 @@ function profileCharts(data) {
     })
     .join("");
   const labels = series
-    .map(({ values }, j) =>
+    .map(({ name, values }, j) =>
       values
         .map((v, i) => {
           const other = series[1 - j].values[i];
@@ -91,7 +97,7 @@ function profileCharts(data) {
                 ? -10
                 : 10
               : 0;
-          return `<g class="chart-value series-${j}" transform="translate(${x(i)} ${y(v) + shift})"><rect x="-13" y="-9" width="26" height="18" rx="5" fill="currentColor" stroke="white"/><text y="4" fill="white">${v}</text></g>`;
+          return `<g ${datum(name + " (" + months[i] + ")", v + "/100")} class="chart-value series-${j}" transform="translate(${x(i)} ${y(v) + shift})"><rect x="-13" y="-9" width="26" height="18" rx="5" fill="currentColor" stroke="white"/><text y="4" fill="white">${v}</text></g>`;
         })
         .join(""),
     )
@@ -103,7 +109,7 @@ function profileCharts(data) {
   <div class="liquid-glass chart performance"><h2>Performance</h2>
   <div class="chart-role">Monthly scores out of 100</div>
   <div class="series-key">${series.map(({ name }, j) => `<span class="series-${j}"><i></i>${name}</span>`).join("")}</div>
-  <svg viewBox="0 0 360 214" role="img" aria-label="${months.map((m, i) => esc(m) + " Developer " + series[0].values[i] + ", Designer " + series[1].values[i]).join(". ")}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">
+  <svg viewBox="0 0 360 214" role="group" aria-label="Monthly performance scores" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">
   ${grid}${lines}${labels}${months.map((m, i) => `<text x="${x(i)}" y="209">${esc(m)}</text>`).join("")}
   </svg></div></div>`;
 }
@@ -122,9 +128,66 @@ const chartObserver = new IntersectionObserver(
 
 function observeProfileCharts(root) {
   chartObserver.disconnect();
+  closeChartTooltip();
+  for (const target of root.querySelectorAll("[data-chart-value]")) {
+    for (const event of ["pointerenter", "focus", "click"]) {
+      target.addEventListener(event, () => showChartTooltip(target));
+    }
+    for (const event of ["pointerleave", "blur"]) {
+      target.addEventListener(event, (event) => {
+        if (event.pointerType !== "touch") closeChartTooltip();
+      });
+    }
+  }
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (const chart of root.querySelectorAll(".chart")) {
     chart.classList.add("chart-pending");
     chartObserver.observe(chart);
   }
 }
+
+const chartTooltip = document.createElement("div");
+chartTooltip.className = "liquid-glass chart-tooltip";
+chartTooltip.setAttribute("role", "tooltip");
+chartTooltip.hidden = true;
+document.body.append(chartTooltip);
+
+let tooltipTarget;
+function showChartTooltip(target) {
+  tooltipTarget = target;
+  chartTooltip.textContent = target.dataset.chartValue;
+  chartTooltip.hidden = false;
+  const bounds = target.getBoundingClientRect();
+  const { width, height } = chartTooltip.getBoundingClientRect();
+  const left = Math.min(
+    window.innerWidth - width - 8,
+    Math.max(8, bounds.left + (bounds.width - width) / 2),
+  );
+  const top = bounds.top - height - 8;
+  chartTooltip.style.left = left + "px";
+  chartTooltip.style.top = (top >= 8 ? top : bounds.bottom + 8) + "px";
+}
+
+function closeChartTooltip() {
+  chartTooltip.hidden = true;
+}
+
+document.addEventListener("pointerdown", (event) => {
+  if (!event.target.closest("[data-chart-value]")) closeChartTooltip();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeChartTooltip();
+});
+window.addEventListener(
+  "scroll",
+  () => {
+    if (chartTooltip.hidden) return;
+    const target = tooltipTarget;
+    const bounds = target.getBoundingClientRect();
+    if (bounds.top < 0 || bounds.bottom > window.innerHeight)
+      closeChartTooltip();
+    else showChartTooltip(target);
+  },
+  true,
+);
+window.addEventListener("resize", closeChartTooltip);
