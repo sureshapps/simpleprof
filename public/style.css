@@ -1578,3 +1578,48 @@ html.app {
     transform: scaleX(0.88);
   }
 }
+
+.profile .tabbar .tab-icon {
+  --chrome-reflection: #7792ab;
+  --chrome-shadow: #37495d;
+  color: #122740;
+  border: 2px solid transparent;
+  background:
+    radial-gradient(ellipse at 31% 4%, #fff 0%, #ffffff55 41%, transparent 55%)
+      padding-box,
+    linear-gradient(
+        168deg,
+        #eaf4ff 4%,
+        #bccada 39%,
+        #f9fcff 47%,
+        var(--chrome-reflection) 53%,
+        var(--chrome-shadow) 65%,
+        #dbeafb 92%
+      )
+      padding-box,
+    conic-gradient(
+        from -35deg,
+        #fff,
+        #70869e,
+        #f7fcff,
+        #a8bbce,
+        #fff,
+        #596d82,
+        #eff9ff,
+        #fff
+      )
+      border-box;
+  box-shadow:
+    inset 0 0 0 1px #ffffff9c,
+    inset 0 -3px 5px #32476647,
+    0 1px 1px #40597966,
+    0 4px 9px #263d5a55;
+}
+.profile .tabbar a[aria-current] .tab-icon {
+  --chrome-reflection: #468cc7;
+  --chrome-shadow: #24548f;
+}
+.profile .tabbar .tab-icon svg {
+  paint-order: stroke;
+  filter: drop-shadow(0 1px 1px #fff);
+}
