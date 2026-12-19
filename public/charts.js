@@ -1,8 +1,13 @@
 function profileCharts(data) {
   const items = (key) => data[key].split(",").map((value) => value.trim());
   const scores = (key) => items(key).map(Number);
-  const purple = ["#5545e5", "#7061f9", "#8679ff", "#9b90ff", "#b1a9ff"];
-  const palette = ["#05aae7", "#f6b832", "#499afa", "#f2416a", "#7764f8"];
+  const palette = [
+    "color-mix(in srgb, var(--Accent) 75%, var(--Ink))",
+    "var(--Highlight)",
+    "var(--Accent)",
+    "color-mix(in srgb, var(--Wave) 70%, var(--Accent))",
+    "color-mix(in srgb, var(--Highlight) 55%, var(--Wave))",
+  ];
   const skills = scores("Skill scores"),
     shares = scores("Design shares");
   const point = (angle, radius) =>
@@ -11,7 +16,7 @@ function profileCharts(data) {
   const polar = skills
     .map((v, i) => {
       const r = v * 0.98;
-      return `<path fill="${purple[i]}" d="M100 100 L${point(i * step, r)} A${r} ${r} 0 0 1 ${point((i + 1) * step, r)}Z"/>`;
+      return `<path fill="${palette[i]}" d="M100 100 L${point(i * step, r)} A${r} ${r} 0 0 1 ${point((i + 1) * step, r)}Z"/>`;
     })
     .join("");
   let offset = 0;
@@ -26,8 +31,8 @@ function profileCharts(data) {
     })
     .join("");
   function card(title, role, plot, values, colors, unit) {
-    return `<div class="glass chart"><h2>${title}</h2><div class="chart-role">${role}</div>
-    <svg viewBox="0 0 200 200" stroke="white" stroke-width="2" aria-hidden="true">${plot}</svg>
+    return `<div class="liquid-glass chart"><h2>${title}</h2><div class="chart-role">${role}</div>
+    <svg class="radial-chart" viewBox="0 0 200 200" stroke="white" stroke-width="2" aria-hidden="true">${plot}</svg>
     <ul>${items(title)
       .map(
         (name, i) =>
@@ -57,7 +62,7 @@ function profileCharts(data) {
             : `M36 ${y(v)}`,
         )
         .join(" ");
-      return `<path class="series-${j}" d="${path}" fill="none" stroke="currentColor" stroke-width="3"/>`;
+      return `<path pathLength="1" class="chart-line series-${j}" d="${path}" fill="none" stroke="currentColor" stroke-width="3"/>`;
     })
     .join("");
   const labels = series
@@ -71,19 +76,40 @@ function profileCharts(data) {
                 ? -10
                 : 10
               : 0;
-          return `<g class="series-${j}" transform="translate(${x(i)} ${y(v) + shift})"><rect x="-13" y="-9" width="26" height="18" rx="5" fill="currentColor" stroke="white"/><text y="4" fill="white">${v}</text></g>`;
+          return `<g class="chart-value series-${j}" transform="translate(${x(i)} ${y(v) + shift})"><rect x="-13" y="-9" width="26" height="18" rx="5" fill="currentColor" stroke="white"/><text y="4" fill="white">${v}</text></g>`;
         })
         .join(""),
     )
     .join("");
   return `<div class="charts">
   ${data["Show sample data label"] ? '<span class="sample-note">Sample data</span>' : ""}
-  ${card("Skills", "Developer", polar, skills, purple, "%")}
+  ${card("Skills", "Developer", polar, skills, palette, "%")}
   ${card("Creativity", "Designer", donut, shares, palette, "%")}
-  <div class="glass chart performance"><h2>Performance</h2>
+  <div class="liquid-glass chart performance"><h2>Performance</h2>
   <div class="chart-role">Monthly scores out of 100</div>
   <div class="series-key">${series.map(({ name }, j) => `<span class="series-${j}"><i></i>${name}</span>`).join("")}</div>
   <svg viewBox="0 0 360 214" role="img" aria-label="${months.map((m, i) => esc(m) + " Developer " + series[0].values[i] + ", Designer " + series[1].values[i]).join(". ")}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">
   ${grid}${lines}${labels}${months.map((m, i) => `<text x="${x(i)}" y="209">${esc(m)}</text>`).join("")}
   </svg></div></div>`;
+}
+
+// Start the animation when each card enters the scrolling viewport.
+const chartObserver = new IntersectionObserver(
+  (entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("chart-visible");
+      observer.unobserve(entry.target);
+    }
+  },
+  { threshold: 0.25 },
+);
+
+function observeProfileCharts(root) {
+  chartObserver.disconnect();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const chart of root.querySelectorAll(".chart")) {
+    chart.classList.add("chart-pending");
+    chartObserver.observe(chart);
+  }
 }

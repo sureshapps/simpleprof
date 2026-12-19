@@ -213,6 +213,7 @@ function render(data) {
     showPage(true);
   };
   showPage(false);
+  observeProfileCharts(main);
   const on = (selector, fn) => (main.querySelector(selector).onclick = fn);
   on("#share", async () => {
     const url = location.origin + location.pathname;
