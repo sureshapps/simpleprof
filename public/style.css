@@ -454,6 +454,7 @@ nav .TikTok img {
   width: 100%;
   position: relative;
   isolation: isolate;
+  color: var(--Ink);
   border-radius: 4cqw;
   align-items: flex-start;
   flex-direction: column;
@@ -464,23 +465,27 @@ nav .TikTok img {
   text-align: left;
 }
 .feature img,
-.feature:after {
+.feature::after {
   position: absolute;
   inset: 0;
   height: 100%;
   z-index: -2;
 }
-.feature:after {
+.feature::after {
   content: "";
   z-index: -1;
   background: linear-gradient(
     90deg,
-    var(--Background),
-    color-mix(in srgb, var(--Background) 82%, transparent) 23%,
-    transparent 51%
+    color-mix(in srgb, var(--Background) 96%, white),
+    color-mix(in srgb, var(--Background) 82%, transparent) 24%,
+    color-mix(in srgb, var(--Background) 20%, transparent) 43%,
+    transparent 60%
   );
 }
 .feature small {
+  background: color-mix(in srgb, var(--Background) 75%, transparent);
+  border: 1px solid #ffffffb3;
+  backdrop-filter: blur(8px);
   font-size: 0.94em;
   font-weight: 650;
   padding: 0.45em 1em;
@@ -501,14 +506,14 @@ nav .TikTok img {
   letter-spacing: -0.045em;
 }
 .feature span {
-  text-wrap: balance;
-  max-width: 12.5em;
+  max-width: 13em;
   line-height: 1.22;
   font-weight: 550;
 }
 .feature em {
   padding: 0.56em 1.7em;
   gap: 1em;
+  min-width: 11.5em;
 }
 .grid {
   grid-template-columns: 1.04fr 1fr;
@@ -727,7 +732,7 @@ section > button {
   .feature img {
     object-position: 65%;
   }
-  .feature:after {
+  .feature::after {
     background: linear-gradient(
       90deg,
       var(--Background),
