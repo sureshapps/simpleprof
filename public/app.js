@@ -15,6 +15,18 @@ dialog.onclick = (e) => {
 };
 let lastProfile,
   requestId = 0;
+async function showLogo(path) {
+  const fallback = main.querySelector("header strong svg");
+  if (!path || !fallback || fallback.dataset.loading) return;
+  fallback.dataset.loading = "true";
+  try {
+    const image = await loadProfileLogo(path);
+    fallback.replaceWith(image);
+  } catch {
+    // Leave the original mark visible and retry on the next profile refresh.
+    delete fallback.dataset.loading;
+  }
+}
 async function refresh() {
   const id = ++requestId;
   try {
@@ -22,9 +34,12 @@ async function refresh() {
     if (!response.ok) throw Error();
     const data = await response.json();
     const serialized = JSON.stringify(data);
-    if (id !== requestId || serialized === lastProfile) return;
-    render(data);
-    lastProfile = serialized;
+    if (id !== requestId) return;
+    if (serialized !== lastProfile) {
+      render(data);
+      lastProfile = serialized;
+    }
+    showLogo(data.Profile["Logo image"]);
   } catch {
     if (!lastProfile && id === requestId) {
       main.innerHTML =
@@ -162,14 +177,6 @@ function render(data) {
    .join("")}</div>
  </article>`;
   const bar = document.querySelector(".tabbar");
-  if (p["Logo image"]) {
-    const fallback = main.querySelector("header strong svg");
-    const logo = new Image();
-    logo.alt = "";
-    logo.onerror = () => logo.replaceWith(fallback);
-    fallback.replaceWith(logo);
-    logo.src = p["Logo image"];
-  }
   bar.innerHTML = pages
     .map(
       ([slug, label, glyph]) =>

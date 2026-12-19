@@ -221,8 +221,11 @@ app.use(["/api", "/images"], (req, res, next) => {
     return res.status(503).send(configurationError);
   next();
 });
-app.get("/images/:name", async (req, res) => {
-  const [row] = await query("SELECT photo FROM images WHERE path=?", req.path);
+app.get(["/images/:name", "/api/images/:name"], async (req, res) => {
+  const [row] = await query(
+    "SELECT photo FROM images WHERE path=?",
+    "/images/" + req.params.name,
+  );
   if (!row) return res.sendStatus(404);
   res
     .type(req.path.endsWith(".png") ? "png" : "jpg")

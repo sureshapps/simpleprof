@@ -130,7 +130,24 @@ function field(panel, group, k, fields) {
   const img = document.createElement("img"),
     file = document.createElement("input");
   const logo = k === "Logo image";
-  function preview() {
+  async function preview() {
+    const path = input.value;
+    if (logo && path) {
+      img.hidden = true;
+      try {
+        const image = await loadProfileLogo(path);
+        if (input.value !== path) return;
+        img.referrerPolicy = "no-referrer";
+        img.src = image.src;
+        img.hidden = false;
+      } catch {
+        if (input.value === path)
+          report(
+            "Logo could not load. Upload a PNG, JPG or WebP file or use a direct image URL.",
+          );
+      }
+      return;
+    }
     img.hidden = !input.value;
     if (input.value) img.src = input.value;
     else img.removeAttribute("src");
@@ -217,9 +234,20 @@ function normalizeLink(k, input) {
 $("#save").onclick = async () => {
   if (pending) return report("Wait for uploads to finish.");
   const body = JSON.stringify(profile);
+  const logo = profile.Profile["Logo image"];
   $("#save").disabled = true;
   report("Saving…");
   try {
+    if (logo) {
+      try {
+        await loadProfileLogo(logo);
+      } catch {
+        controls.get("Profile/Logo image").focus();
+        throw Error(
+          "Logo could not load. Upload an image, check its URL or restore the default logo.",
+        );
+      }
+    }
     await api("profile", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
