@@ -845,6 +845,12 @@ section > button {
     inset 0 -5px 12px #789ee31a,
     0 -5px 24px #394d931a;
 }
+@property --tab-position {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: -1.5;
+}
+
 .tabbar:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 132px));
@@ -852,12 +858,57 @@ section > button {
   position: fixed;
   z-index: 5;
   inset: auto 0 0;
-  padding: 0 max(2vw, env(safe-area-inset-right)) env(safe-area-inset-bottom)
-    max(2vw, env(safe-area-inset-left));
+  --tab-gutter: max(2vw, env(safe-area-inset-right), env(safe-area-inset-left));
+  padding: 0 var(--tab-gutter) env(safe-area-inset-bottom);
   color: var(--Ink);
   --disc: clamp(50px, 14vw, 58px);
   --lift: calc(var(--disc) * -0.66);
 }
+.tabbar:has(a:nth-child(2)[aria-current]) {
+  --tab-position: -0.5;
+}
+.tabbar:has(a:nth-child(3)[aria-current]) {
+  --tab-position: 0.5;
+}
+.tabbar:has(a:nth-child(4)[aria-current]) {
+  --tab-position: 1.5;
+}
+
+@supports (clip-path: shape(from 0 0, line to 100% 0, close)) {
+  .tabbar:not([hidden]) {
+    --tab-column: min(calc((100% - 2 * var(--tab-gutter)) / 4), 132px);
+    --notch-center: calc(50% + var(--tab-position) * var(--tab-column));
+    --notch-half: calc(var(--disc) / 2 + 11px);
+    --notch-depth: calc(var(--disc) * 0.72);
+    --lift: calc(var(--disc) * -0.4);
+  }
+  .tabbar::before,
+  .tabbar::after {
+    clip-path: shape(
+      from 0 0,
+      line to calc(var(--notch-center) - var(--notch-half)) 0,
+      curve to var(--notch-center) var(--notch-depth) with
+        calc(var(--notch-center) - var(--notch-half) + 12px) 0 /
+        calc(var(--notch-center) - var(--notch-half) + 3px) var(--notch-depth),
+      curve to calc(var(--notch-center) + var(--notch-half)) 0 with
+        calc(var(--notch-center) + var(--notch-half) - 3px) var(--notch-depth) /
+        calc(var(--notch-center) + var(--notch-half) - 12px) 0,
+      line to 100% 0,
+      line to 100% 100%,
+      line to 0 100%,
+      close
+    );
+  }
+  .tabbar:not([hidden]) a[aria-current] .tab-label {
+    transform: translateY(calc(var(--disc) * 0.29));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tabbar {
+      transition: --tab-position 400ms cubic-bezier(0.22, 0.82, 0.25, 1);
+    }
+  }
+}
+
 /* Separate the refracting surface from the raised navigation controls. */
 .tabbar::before,
 .tabbar::after {
@@ -1597,8 +1648,7 @@ html.app {
         transparent 69%
       )
       padding-box,
-    var(--blue)
-      padding-box,
+    var(--blue) padding-box,
     conic-gradient(
         from -45deg,
         #f9fdff,
