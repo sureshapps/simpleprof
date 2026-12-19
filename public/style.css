@@ -222,6 +222,11 @@ strong {
   font-size: 1.58em;
   letter-spacing: -0.055em;
 }
+header strong img {
+  width: 1.62em;
+  height: 1.62em;
+  object-fit: contain;
+}
 strong svg {
   background: white;
   width: 1.62em;

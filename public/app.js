@@ -162,6 +162,14 @@ function render(data) {
    .join("")}</div>
  </article>`;
   const bar = document.querySelector(".tabbar");
+  if (p["Logo image"]) {
+    const fallback = main.querySelector("header strong svg");
+    const logo = new Image();
+    logo.alt = "";
+    logo.onerror = () => logo.replaceWith(fallback);
+    fallback.replaceWith(logo);
+    logo.src = p["Logo image"];
+  }
   bar.innerHTML = pages
     .map(
       ([slug, label, glyph]) =>

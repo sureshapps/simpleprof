@@ -129,6 +129,7 @@ function field(panel, group, k, fields) {
   if (!k.endsWith("image")) return;
   const img = document.createElement("img"),
     file = document.createElement("input");
+  const logo = k === "Logo image";
   function preview() {
     img.hidden = !input.value;
     if (input.value) img.src = input.value;
@@ -136,10 +137,28 @@ function field(panel, group, k, fields) {
   }
   if (k === "Background image")
     input.placeholder = "HTTPS URL or upload. Clear for the blue background.";
-  input.onchange = preview;
+  if (logo) {
+    input.placeholder = "Upload a logo or paste an HTTPS image URL";
+    img.alt = "Logo preview";
+
+    const reset = document.createElement("button");
+    reset.type = "button";
+    reset.textContent = "Restore default logo";
+    reset.onclick = () => {
+      if (file.disabled) return report("Wait for uploads to finish.");
+      file.value = input.value = "";
+      input.oninput();
+      preview();
+    };
+    panel.append(reset);
+  }
+  input.onchange = () => {
+    normalizeLink(k, input);
+    preview();
+  };
   preview();
   file.type = "file";
-  file.accept = "image/*";
+  file.accept = logo ? "image/png,image/jpeg,image/webp" : "image/*";
   file.setAttribute("aria-label", "Upload " + k);
   panel.append(img, file);
   file.onchange = async () => {
@@ -150,7 +169,10 @@ function field(panel, group, k, fields) {
     try {
       const bitmap = await createImageBitmap(file.files[0]);
       const canvas = document.createElement("canvas");
-      const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+      const scale = Math.min(
+        1,
+        (logo ? 512 : 1800) / Math.max(bitmap.width, bitmap.height),
+      );
       canvas.width = bitmap.width * scale;
       canvas.height = bitmap.height * scale;
       canvas
@@ -161,9 +183,9 @@ function field(panel, group, k, fields) {
       body.append(
         "image",
         await new Promise((resolve) =>
-          canvas.toBlob(resolve, "image/jpeg", 0.92),
+          canvas.toBlob(resolve, logo ? "image/png" : "image/jpeg", 0.92),
         ),
-        "photo.jpg",
+        logo ? "logo.png" : "photo.jpg",
       );
       const { path } = await (
         await api("image", { method: "POST", body })

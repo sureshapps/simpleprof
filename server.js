@@ -144,7 +144,7 @@ async function readProfile() {
   if (!row) return null;
   const { themeVersion, ...profile } = JSON.parse(row.content);
   if (themeVersion === 3) {
-    profile.Profile["Background image"] ??= "";
+    profile.Profile = { ...defaults.Profile, ...profile.Profile };
     return profile;
   }
   // Only replace stock values. Older profiles may have different sets of fields.
@@ -224,7 +224,9 @@ app.use(["/api", "/images"], (req, res, next) => {
 app.get("/images/:name", async (req, res) => {
   const [row] = await query("SELECT photo FROM images WHERE path=?", req.path);
   if (!row) return res.sendStatus(404);
-  res.type("jpg").send(Buffer.from(row.photo));
+  res
+    .type(req.path.endsWith(".png") ? "png" : "jpg")
+    .send(Buffer.from(row.photo));
 });
 for (const name of Object.keys(defaults["Social links"])) {
   const icon =
@@ -257,10 +259,10 @@ function valid(group, k, v, original) {
   if (typeof original === "boolean") return typeof v === "boolean";
   if (typeof v !== "string" || v.length > 5000) return false;
   if (group === "Colors") return /^#[a-f0-9]{6}$/i.test(v);
-  if (k === "Background image" && !v) return true;
+  if (["Logo image", "Background image"].includes(k) && !v) return true;
   if (k.endsWith("image"))
     return (
-      /^\/(images\/[a-f0-9]+\.jpg|\w+\.webp)$/.test(v) ||
+      /^\/(images\/[a-f0-9]+\.(?:jpg|png)|\w+\.webp)$/.test(v) ||
       /^https:\/\/.+/.test(v)
     );
   if (group === "Social links" || k.endsWith("URL"))
@@ -296,9 +298,11 @@ app.post(
   multer({ limits: { fileSize: 3000000, files: 1 } }).single("image"),
   async (req, res) => {
     const bytes = req.file?.buffer;
-    if (!bytes || bytes.length < 2 || bytes.readUInt16BE(0) !== 0xffd8)
-      return res.sendStatus(400);
-    const path = "/images/" + randomBytes(16).toString("hex") + ".jpg";
+    if (!bytes || bytes.length < 8) return res.sendStatus(400);
+    const png = bytes.toString("hex", 0, 8) === "89504e470d0a1a0a";
+    if (!png && bytes.readUInt16BE(0) !== 0xffd8) return res.sendStatus(400);
+    const path =
+      "/images/" + randomBytes(16).toString("hex") + (png ? ".png" : ".jpg");
     await query("INSERT INTO images VALUES(?,?)", path, bytes);
     res.json({ path });
   },
