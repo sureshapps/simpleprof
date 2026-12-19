@@ -92,6 +92,10 @@ function field(panel, group, k, fields) {
   if (k === "Icon")
     for (const name of [
       "ShoppingBag",
+      "Crown",
+      "Calendar",
+      "Mic",
+      "Shirt",
       "Plane",
       "Camera",
       "Heart",

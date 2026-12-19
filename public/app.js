@@ -14,8 +14,7 @@ dialog.onclick = (e) => {
   if (e.target === dialog) dialog.close();
 };
 let lastProfile,
-  requestId = 0,
-  playing;
+  requestId = 0;
 async function refresh() {
   const id = ++requestId;
   try {
@@ -24,7 +23,6 @@ async function refresh() {
     const data = await response.json();
     const serialized = JSON.stringify(data);
     if (id !== requestId || serialized === lastProfile) return;
-    playing?.pause();
     render(data);
     lastProfile = serialized;
   } catch {
@@ -35,97 +33,135 @@ async function refresh() {
     }
   }
 }
+dialog.addEventListener("close", () => section.replaceChildren());
 function render(data) {
   for (const [key, value] of Object.entries(data.Colors))
     document.documentElement.style.setProperty("--" + key, value);
-  const { Profile: p, Feature: f, Music: m, Newsletter: n, Gallery: g } = data;
+  const {
+    Profile: p,
+    Feature: f,
+    Music: m,
+    Video: v,
+    Newsletter: n,
+    Gallery: g,
+  } = data;
   document.title = p.Name + " | " + p.Brand;
-  const links = [data["Link 1"], data["Link 2"], data["Link 3"]];
-  const action = (item, content, cls) =>
-    item.URL
-      ? `<a class="${cls}" href="${esc(item.URL)}" target="_blank" rel="noopener">${content}</a>`
-      : `<button class="${cls}" data-detail="${links.indexOf(item)}">${content}</button>`;
+  const action = (key, html, cls) => {
+    const url = data[key].URL;
+    return url
+      ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${html}</a>`
+      : `<button class="${cls}" data-detail="${key}">${html}</button>`;
+  };
+  const card = (id, compact = false) => {
+    const key = "Link " + id,
+      l = data[key];
+    return action(
+      key,
+      `${icon(l.Icon)}<span><b>${esc(l.Title)}</b>${compact ? "" : esc(l.Subtitle)}</span>${icon("ChevronRight")}`,
+      compact ? "glass shortcut" : "glass link",
+    );
+  };
+  const verified = p.Verified ? icon("BadgeCheck") : "";
+  const subscribeForm = `<form class="subscribe"><input type="email" required aria-label="Email address" placeholder="Your email address…"><button class="cta">${esc(n.Button)} ${icon("ArrowRight")}</button><output role="status"></output></form>`;
   main.innerHTML = `
-<header><strong><svg viewBox="0 0 32 32" fill="currentColor"><path d="M28 2C9 0-1 9 3 24c2 7 12 8 20 4 8-4 8-14 6-21-9 2-5 18-20 16C9 9 20 13 28 2Z"/></svg>${esc(p.Brand)}</strong></header>
-<div class="hero">
-<div class="portrait${p["Portrait image"] === "/portrait.webp" ? "" : " custom"}"><img alt="${esc(p.Name)}" src="${esc(p["Portrait image"])}">
-${p.Badge ? `<div class="badge glass">${esc(p.Badge)}${icon("Sparkle")}</div>` : ""}</div>
-<div class="intro"><h1>${esc(p.Name)} ${p.Verified ? icon("BadgeCheck") : ""}</h1>
-<div class="tag">${esc(p.Tagline)}</div><p>${esc(p.Bio)}</p></div>
-<div class="buttons"><a class="cta" href="${esc(p["Contact URL"])}">${icon("Mail")}${esc(p["Contact button"])}${icon("ArrowRight")}</a><button class="white" id="story">${icon("User")}${esc(p["Story button"])}</button></div>
-<nav aria-label="Social media">${Object.entries(data["Social links"])
-    .filter(([, url]) => url)
-    .map(
-      ([name, url]) =>
-        `<a class="${name}" href="${esc(url)}" target="_blank" rel="noopener"><img alt="${name}" src="/${name}.svg"></a>`,
-    )
-    .join("")}</nav>
-</div>
-<div class="grid">
-${action(f, `<img src="${esc(f["Cover image"])}" alt=""><small>${icon("Sparkle")}${esc(f.Label)}</small><b>${esc(f.Title)}</b><span>${esc(f.Subtitle)}</span><i>${icon("ArrowRight")}</i>`, "feature")}
-${links.map((l) => action(l, `${icon(l.Icon)}<span><b>${esc(l.Title)}</b>${esc(l.Subtitle)}</span>${icon("ChevronRight")}`, "white link")).join("")}
-</div>
-${action(m["Audio URL"] ? { URL: "" } : m, `<img src="${esc(m["Album image"])}" alt=""><span>${esc(m.Label)}<b>${esc(m.Title)}</b>${esc(m.Artist)}</span><div class="bars">${Array.from({ length: 28 }, (_, i) => `<em style="height:${12 + Math.abs(Math.sin(i * 0.39)) * 75 * (1 - i / 60)}%"></em>`).join("")}</div><i>${icon(m["Audio URL"] ? "Play" : "ChevronRight")}</i>`, "music glass")}
-<div class="news white"><i class="cta">${icon("Mail")}</i><span><b>${esc(n.Title)}</b>${esc(n.Subtitle)}</span><button class="cta" id="subscribe">${esc(n.Button)} ${icon("ArrowRight")}</button></div>
-<div class="gallery">${Object.values(g)
-    .map(
-      (url, i) =>
-        `<button aria-label="View photo ${i + 1}"><img alt="" src="${esc(url)}"></button>`,
-    )
-    .join("")}</div>`;
+ <header><strong><svg viewBox="0 0 32 36" fill="none"><defs><linearGradient id="logo" x2=".6" y2="1"><stop stop-color="var(--Glow)"/><stop offset="1" stop-color="var(--Accent)"/></linearGradient></defs><path d="M6 5V21a10 10 0 1 0 11-10" stroke="url(#logo)" stroke-width="10" stroke-linecap="round"/></svg>${esc(p.Brand)}<sup>®</sup></strong>
+ <button id="share" class="glass" aria-label="Share profile">${icon("Share2")}</button>
+ <button id="more" class="glass" aria-label="More options">${icon("Ellipsis")}</button></header>
+ <div class="hero">
+ <div class="portrait"><i></i><img src="${esc(p["Portrait image"])}" alt="${esc(p.Name)}">${verified}</div>
+ <h1>${esc(p.Name)} ${verified}</h1>
+ <div class="tag">${esc(p.Tagline)}</div><p>${esc(p.Bio)}</p>
+ <nav aria-label="Social media">${Object.entries(data["Social links"])
+   .filter(([, url]) => url)
+   .map(
+     ([name, url]) =>
+       `<a class="${name}" href="${esc(url)}" target="_blank" rel="noopener"><img alt="${name}" src="/${name}.svg"></a>`,
+   )
+   .join("")}</nav></div>
+ <div class="shortcuts">${[2, 1, 3, 4].map((id) => card(id, true)).join("")}</div>
+ ${action("Feature", `<img src="${esc(f["Cover image"])}" alt=""><small>${icon("Star")} ${esc(f.Label)}</small><b>${esc(f.Title)}</b><span>${esc(f.Subtitle)}</span><em class="cta">${esc(f.Button)} ${icon("ArrowRight")}</em>`, "feature")}
+ <div class="grid">
+ <div class="links">${[5, 6, 7].map((id) => card(id)).join("")}</div>
+ <button class="video" aria-label="Play ${esc(v.Title)}"><img src="${esc(v["Poster image"])}" alt=""><i>${icon("Play")}</i><small>${icon("Play")} ${esc(v.Duration)}</small></button></div>
+ <div class="gallery">${Object.values(g)
+   .map(
+     (url, i) =>
+       `<button aria-label="View photo ${i + 1}"><img alt="" src="${esc(url)}"></button>`,
+   )
+   .join("")}</div>
+ <div class="news glass"><i class="cta">${icon("Mail")}</i><span><b>${esc(n.Title)}</b>${esc(n.Subtitle)}</span>${subscribeForm}<button id="subscribe" class="cta">${esc(n.Button)} ${icon("ArrowRight")}</button></div>`;
   const on = (selector, fn) => (main.querySelector(selector).onclick = fn);
-  on("#story", () =>
-    openBox(`<h2>${esc(p["Story button"])}</h2><p>${esc(p.Story)}</p>`),
+  on("#share", async () => {
+    const url = location.origin + "/";
+    if (navigator.share) {
+      try {
+        await navigator.share({ url, title: document.title });
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+    openBox(
+      `<h2>Share profile</h2><input readonly aria-label="Profile link" value="${esc(url)}"><button class="cta">Copy link</button>`,
+    );
+    section.querySelector("button").onclick = async (e) => {
+      try {
+        await navigator.clipboard.writeText(url);
+        e.target.textContent = "Copied!";
+      } catch {
+        section.querySelector("input").select();
+        e.target.textContent = "Copy selected text";
+      }
+    };
+  });
+  on("#more", () => {
+    openBox(`<h2>${esc(p.Name)}</h2><p>${esc(p.Badge)}</p>
+ <button class="glass">${icon("User")}${esc(p["Story button"])}</button>
+ ${p["Contact URL"] ? `<a class="glass" href="${esc(p["Contact URL"])}">${icon("Mail")}${esc(p["Contact button"])}</a>` : ""}
+ <p>${esc(m.Label)}</p><div class="music"><img src="${esc(m["Album image"])}" alt=""><span><b>${esc(m.Title)}</b>${esc(m.Artist)}</span>${m.URL ? `<a class="cta" aria-label="Open music" target="_blank" rel="noopener" href="${esc(m.URL)}">${icon("Music")}</a>` : ""}</div>
+ ${m["Audio URL"] ? `<audio controls src="${esc(m["Audio URL"])}"></audio>` : ""}`);
+    section.querySelector("button").onclick = () =>
+      openBox(`<h2>${esc(p["Story button"])}</h2><p>${esc(p.Story)}</p>`);
+  });
+  on(".video", () =>
+    openBox(
+      `<h2>${esc(v.Title)}</h2><video autoplay controls playsinline poster="${esc(v["Poster image"])}" src="${esc(v["Video URL"] || "/diary.mp4")}"></video>`,
+    ),
   );
-  main.querySelectorAll(".grid button").forEach(
+  main.querySelectorAll("[data-detail]").forEach(
     (btn) =>
       (btn.onclick = () => {
-        const l = links[btn.dataset.detail] || f;
+        const item = data[btn.dataset.detail];
         openBox(
-          `${l === f ? `<img src="${esc(f["Cover image"])}" alt="">` : ""}<h2>${esc(l.Title)}</h2><p>${esc(l.Details)}</p>`,
+          `${item === f ? `<img src="${esc(f["Cover image"])}" alt="">` : ""}<h2>${esc(item.Title)}</h2><p>${esc(item.Details)}</p>${item === data["Link 4"] ? subscribeForm : ""}`,
         );
       }),
   );
   main
     .querySelectorAll(".gallery button")
     .forEach((btn) => (btn.onclick = () => openBox(btn.innerHTML)));
-  on("#subscribe", () => {
-    openBox(
-      `<h2>${esc(n.Title)}</h2><form><input type="email" required placeholder="Email address" aria-label="Email address"><button class="cta">${esc(n.Button)}</button><output></output></form>`,
-    );
-    section.querySelector("form").onsubmit = async (e) => {
-      e.preventDefault();
-      try {
-        const res = await fetch("/api/subscribe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: section.querySelector("input").value }),
-        });
-        if (!res.ok) throw Error();
-        section.textContent = "You're subscribed!";
-      } catch {
-        section.querySelector("output").textContent =
-          "Could not subscribe. Please try again.";
-      }
-    };
-  });
-  if (m["Audio URL"] || !m.URL) {
-    const audio = new Audio();
-    playing = audio;
-    audio.onpause = audio.onended = () =>
-      (main.querySelector(".music i").innerHTML = icon("Play"));
-    on(".music", async () => {
-      if (!audio.paused) return audio.pause();
-      try {
-        audio.src = m["Audio URL"];
-        await audio.play();
-        main.querySelector(".music i").innerHTML = icon("Pause");
-      } catch {
-        openBox("Audio unavailable.");
-      }
-    });
-  }
+  on("#subscribe", () => openBox(`<h2>${esc(n.Title)}</h2>${subscribeForm}`));
 }
+document.addEventListener("submit", async (event) => {
+  const form = event.target;
+  if (!form.matches(".subscribe")) return;
+  event.preventDefault();
+  const button = form.querySelector("button");
+  button.disabled = true;
+  try {
+    const res = await fetch("/api/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: form.querySelector("input").value.trim() }),
+    });
+    if (!res.ok) throw Error();
+    form.textContent = "You're subscribed!";
+  } catch {
+    button.disabled = false;
+    form.querySelector("output").textContent =
+      "Could not subscribe. Please try again.";
+  }
+});
 if ("BroadcastChannel" in window) {
   const channel = new BroadcastChannel("profile");
   channel.onmessage = refresh;

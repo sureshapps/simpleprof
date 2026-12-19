@@ -140,15 +140,53 @@ async function readProfile() {
   const [row] = await query("SELECT content FROM profile WHERE id=1");
   if (!row) return null;
   const { themeVersion, ...profile } = JSON.parse(row.content);
-  if (themeVersion) return profile;
-  if (profile.Gallery["First image"] === "/portrait.webp")
-    profile.Gallery["First image"] = "/fashion.webp";
-  // Upgrade the original stock theme without rewriting saved profiles.
-  for (const [key, oldColor] of Object.entries(previousPalette)) {
-    if (profile.Colors[key] === oldColor)
-      profile.Colors[key] = defaults.Colors[key];
+  if (themeVersion === 3) return profile;
+  // Only replace stock values. Older profiles may have different sets of fields.
+  const ivoryPalette = {
+    Background: "#f5ebe1",
+    Wave: "#eee0d0",
+    Glow: "#ffc29e",
+    Accent: "#003626",
+    Highlight: "#f46e48",
+    Text: "#10271f",
+    Card: "#fff7ee",
+    Ink: "#172620",
+  };
+  const stock = {
+    Profile: {
+      "Portrait image": ["/portrait.webp"],
+      Tagline: [
+        "Fashion • Travel • Lifestyle",
+        "Travel  •  Lifestyle  •  Content Creator",
+      ],
+      Bio: [
+        "Sharing places, outfits and daily moments that make life more beautiful.",
+        "Sharing places, outfits and daily moments that make life more beautiful. ✨",
+      ],
+    },
+    "Social links": { Pinterest: ["https://pinterest.com/"] },
+    "Link 1": { Title: ["Outfit Looks"] },
+    Feature: { "Cover image": ["/greece.webp"] },
+    Gallery: {
+      "First image": ["/portrait.webp", "/fashion.webp"],
+      "Second image": ["/greece.webp"],
+      "Third image": ["/coffee.webp"],
+      "Fourth image": ["/palms.webp"],
+    },
+  };
+  const upgraded = structuredClone(defaults);
+  for (const [group, fields] of Object.entries(upgraded)) {
+    for (const key of Object.keys(fields)) {
+      const value = profile[group]?.[key];
+      const oldValues =
+        group === "Colors"
+          ? [previousPalette[key], ivoryPalette[key]]
+          : (stock[group]?.[key] ?? []);
+      if (value !== undefined && !oldValues.includes(value))
+        fields[key] = value;
+    }
   }
-  return profile;
+  return upgraded;
 }
 app.get("/api/status", async (req, res) => {
   const info = { deployment, target };
@@ -183,14 +221,23 @@ app.get("/images/:name", async (req, res) => {
   res.type("jpg").send(Buffer.from(row.photo));
 });
 for (const name of Object.keys(defaults["Social links"])) {
-  const icon = icons["si" + name[0] + name.slice(1).toLowerCase()];
+  const icon =
+    name === "Podcasts"
+      ? icons.siApplepodcasts
+      : icons["si" + name[0] + name.slice(1).toLowerCase()];
   app.get("/" + name + ".svg", (req, res) =>
     res
       .type("svg")
       .send(
         icon.svg.replace(
           "<svg",
-          '<svg fill="' + (name === "Spotify" ? "black" : "white") + '"',
+          '<svg fill="' +
+            (name === "Spotify"
+              ? "black"
+              : name === "YouTube"
+                ? "#ff0000"
+                : "white") +
+            '"',
         ),
       ),
   );
@@ -232,7 +279,7 @@ app.put("/api/profile", admin, async (req, res) => {
   }
   await query(
     "INSERT OR REPLACE INTO profile VALUES(1,?)",
-    JSON.stringify({ ...profile, themeVersion: 2 }),
+    JSON.stringify({ ...profile, themeVersion: 3 }),
   );
   res.sendStatus(200);
 });

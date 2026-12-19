@@ -3,43 +3,45 @@
     "Brand": "BioLinkRS",
     "Name": "Sofia Lane",
     "Verified": true,
-    "Portrait image": "/portrait.webp",
+    "Portrait image": "/avatar.webp",
     "Badge": "Digital Creator",
-    "Tagline": "Fashion • Travel • Lifestyle",
-    "Bio": "Sharing places, outfits and daily moments that make life more beautiful.",
+    "Tagline": "Travel Creator ✈️ • Lifestyle • Photography",
+    "Bio": "Exploring the world, capturing stories, and sharing what I love. 💙",
     "Contact button": "Work With Me",
     "Contact URL": "mailto:hello@example.com",
     "Story button": "My Story",
     "Story": "Hi, I’m Sofia! I started documenting my travels to remember the little things — a quiet café, the color of the sea, a favorite outfit. Now I share those moments here along with my guides and editing tips."
   },
   "Colors": {
-    "Background": "#f5ebe1",
-    "Wave": "#eee0d0",
-    "Glow": "#ffc29e",
-    "Accent": "#003626",
-    "Highlight": "#f46e48",
-    "Text": "#10271f",
-    "Card": "#fff7ee",
-    "Ink": "#172620"
+    "Background": "#eff5ff",
+    "Wave": "#d1e6ff",
+    "Glow": "#00d9f5",
+    "Accent": "#0565ee",
+    "Highlight": "#08afff",
+    "Text": "#0b193e",
+    "Card": "#ffffff",
+    "Ink": "#112247"
   },
   "Social links": {
     "Instagram": "https://instagram.com/",
     "TikTok": "https://www.tiktok.com/",
     "YouTube": "https://youtube.com/",
-    "Pinterest": "https://pinterest.com/",
     "Spotify": "https://open.spotify.com/",
-    "X": "https://x.com/"
+    "X": "https://x.com/",
+    "Podcasts": "https://podcasts.apple.com/",
+    "Pinterest": ""
   },
   "Feature": {
     "Label": "Featured",
     "Title": "My Travel Diaries",
     "Subtitle": "Discover my favorite places around the world.",
-    "Cover image": "/greece.webp",
+    "Cover image": "/santorini.webp",
     "URL": "",
-    "Details": "Santorini, Greece\n\nWalk the cliffside path from Fira to Imerovigli in the morning, stop for lunch overlooking the caldera, and head to Oia for the last pink light over the blue domes."
+    "Details": "Santorini, Greece\n\nWalk the cliffside path from Fira to Imerovigli in the morning, stop for lunch overlooking the caldera, and head to Oia for the last pink light over the blue domes.",
+    "Button": "Explore Now"
   },
   "Link 1": {
-    "Title": "Outfit Looks",
+    "Title": "My Outfits",
     "Subtitle": "Shop my style",
     "Icon": "ShoppingBag",
     "URL": "",
@@ -73,9 +75,44 @@
     "Button": "Subscribe"
   },
   "Gallery": {
-    "First image": "/fashion.webp",
-    "Second image": "/greece.webp",
-    "Third image": "/coffee.webp",
-    "Fourth image": "/palms.webp"
+    "First image": "/greece.webp",
+    "Second image": "/palms.webp",
+    "Third image": "/hat.webp",
+    "Fourth image": "/santorini.webp",
+    "Fifth image": "/cove.webp"
+  },
+  "Link 4": {
+    "Title": "Exclusive",
+    "Subtitle": "",
+    "Icon": "Crown",
+    "URL": "",
+    "Details": "Join my newsletter for early access to new travel guides and behind-the-scenes stories."
+  },
+  "Link 5": {
+    "Title": "Book My Next Trip",
+    "Subtitle": "Flights, hotels & travel deals",
+    "Icon": "Calendar",
+    "URL": "",
+    "Details": "My next island escape starts in Santorini. I look for midweek flights to Thira and small stays near the caldera in Imerovigli."
+  },
+  "Link 6": {
+    "Title": "Shop My Looks",
+    "Subtitle": "Outfits, accessories & favorites",
+    "Icon": "Shirt",
+    "URL": "",
+    "Details": "My island essentials are a breezy linen shirt, wide-leg trousers, leather sandals and a pair of tinted sunglasses."
+  },
+  "Link 7": {
+    "Title": "Listen to My Podcast",
+    "Subtitle": "Travel, life & creator tips",
+    "Icon": "Mic",
+    "URL": "https://podcasts.apple.com/",
+    "Details": "Find travel stories and creator interviews on Apple Podcasts."
+  },
+  "Video": {
+    "Title": "Santorini travel diary",
+    "Poster image": "/traveler.webp",
+    "Video URL": "",
+    "Duration": "0:18"
   }
 }
