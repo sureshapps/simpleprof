@@ -21,11 +21,29 @@ function profileCharts(data) {
   ];
   const gradients = (prefix, palette) =>
     `<defs>${palette
-      .map(
-        ([start, end], i) =>
-          `<linearGradient id="${prefix}-${i}"><stop stop-color="${start}"/><stop offset="100%" stop-color="${end}"/></linearGradient>`,
-      )
-      .join("")}</defs>`;
+      .map(([start, end], i) => {
+        const id = `${prefix}-${i}`;
+        if (prefix === "creativity") {
+          return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="96">
+          <stop offset="67%" stop-color="${start}"/>
+          <stop offset="81%" stop-color="${end}"/>
+          <stop offset="91%" stop-color="${end}"/>
+          <stop offset="100%" stop-color="${start}"/>
+        </radialGradient>`;
+        }
+        return `<linearGradient id="${id}" x2="85%" y2="100%">
+        <stop stop-color="${end}"/><stop offset="100%" stop-color="${start}"/>
+      </linearGradient>`;
+      })
+      .join("")}
+    <filter id="${prefix}-bevel" x="-20%" y="-20%" width="140%" height="145%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#172b57" flood-opacity=".28" result="raised"/>
+      <feOffset in="SourceAlpha" dx="1.5" dy="2" result="offset"/>
+      <feComposite in="SourceAlpha" in2="offset" operator="out" result="edge"/>
+      <feFlood flood-color="#fff" flood-opacity=".58" result="shine"/>
+      <feComposite in="shine" in2="edge" operator="in" result="highlight"/>
+      <feMerge><feMergeNode in="raised"/><feMergeNode in="highlight"/></feMerge>
+    </filter></defs>`;
   const skills = scores("Skill scores"),
     shares = scores("Design shares");
   const datum = (label, value) => {
@@ -40,13 +58,13 @@ function profileCharts(data) {
   const polar = skills
     .map((v, i) => {
       const r = v * 0.98;
-      return `<path ${datum(skillNames[i], v + "%")} fill="url(#skills-${i})" d="M100 100 L${point(i * step, r)} A${r} ${r} 0 0 1 ${point((i + 1) * step, r)}Z"/>`;
+      return `<path filter="url(#skills-bevel)" ${datum(skillNames[i], v + "%")} fill="url(#skills-${i})" d="M100 100 L${point(i * step, r)} A${r} ${r} 0 0 1 ${point((i + 1) * step, r)}Z"/>`;
     })
     .join("");
   let offset = 0;
   const donut = shares
     .map((v, i) => {
-      const slice = `    <circle ${datum(creativityNames[i], v + "%")} cx="100" cy="100" r="80" fill="none" stroke="url(#creativity-${i})" stroke-width="32" pathLength="100" stroke-dasharray="${Math.max(0, v - 0.4)} 100" stroke-dashoffset="${-offset}" transform="rotate(-90 100 100)"/>`;
+      const slice = `    <circle filter="url(#creativity-bevel)" ${datum(creativityNames[i], v + "%")} cx="100" cy="100" r="80" fill="none" stroke="url(#creativity-${i})" stroke-width="32" pathLength="100" stroke-dasharray="${Math.max(0, v - 0.4)} 100" stroke-dashoffset="${-offset}" transform="rotate(-90 100 100)"/>`;
       offset += v;
       return slice;
     })
