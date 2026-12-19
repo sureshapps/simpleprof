@@ -1583,7 +1583,6 @@ html.app {
 }
 
 .profile .tabbar .tab-icon {
-  --chrome-face: #343c42;
   color: #f6fcff;
   border: 2px solid transparent;
   background:
@@ -1598,7 +1597,7 @@ html.app {
         transparent 69%
       )
       padding-box,
-    linear-gradient(155deg, #667376, var(--chrome-face) 50%, #17252c 82%)
+    var(--blue)
       padding-box,
     conic-gradient(
         from -45deg,
@@ -1622,9 +1621,6 @@ html.app {
     inset 0 -3px 6px #e0edf946,
     0 1px 1px #20304480,
     0 4px 8px #263d5a66;
-}
-.profile .tabbar a[aria-current] .tab-icon {
-  --chrome-face: #283844;
 }
 .profile .tabbar .tab-icon svg {
   filter: drop-shadow(0 1px 1px #101c2b9c);
