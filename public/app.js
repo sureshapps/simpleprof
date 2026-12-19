@@ -165,7 +165,7 @@ function render(data) {
   bar.innerHTML = pages
     .map(
       ([slug, label, glyph]) =>
-        `<a href="/${slug}">${icon(glyph)}<span>${label}</span></a>`,
+        `<a href="/${slug}"><span class="tab-icon">${icon(glyph)}</span><span class="tab-label">${label}</span></a>`,
     )
     .join("");
   bar.hidden = false;
