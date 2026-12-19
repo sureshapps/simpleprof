@@ -858,6 +858,36 @@ section > button {
   --disc: clamp(50px, 14vw, 58px);
   --lift: calc(var(--disc) * -0.66);
 }
+/* Separate the refracting surface from the raised navigation controls. */
+.tabbar::before,
+.tabbar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tabbar::before {
+  z-index: -2;
+  -webkit-backdrop-filter: blur(3px) saturate(1.35);
+  backdrop-filter: blur(3px) saturate(1.35);
+  backdrop-filter: blur(3px) url(#lg-filter) saturate(1.35);
+}
+.tabbar::after {
+  z-index: -1;
+  background:
+    linear-gradient(110deg, #ffffff45, #ffffff12 40%, #b7d8ff26 75%, #ffffff38),
+    rgb(255 255 255 / 20%);
+  box-shadow:
+    inset 1px 2px 2px #ffffffbc,
+    inset -1px -1px 2px #ffffff80,
+    inset 0 -5px 10px #5386bd33,
+    0 -4px 18px #102b4e29;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tabbar a:not([aria-current]):hover .tab-icon {
+    transform: scale(0.8);
+  }
+}
 .tabbar a {
   position: relative;
   height: calc(var(--disc) + 6px);
