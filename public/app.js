@@ -102,6 +102,7 @@ function render(data) {
     Gallery: g,
   } = data;
 
+  const portrait = p["Portrait image"]?.trim() || "/avatar.webp";
   const action = (key, html, cls) => {
     const url = data[key].URL;
     return url
@@ -136,7 +137,7 @@ function render(data) {
  <button id="more" class="glass" aria-label="More options">${icon("Ellipsis")}</button></header>
  <article id="personal">
  <div class="hero">
- <div class="portrait"><i></i><img src="${esc(p["Portrait image"])}" alt="${esc(p.Name)}">${verified}</div>
+ <div class="portrait"><i></i><img src="${esc(portrait)}" alt="${esc(p.Name)}">${verified}</div>
  <h1>${esc(p.Name)} ${verified}</h1>
  <div class="tag">${esc(p.Tagline)}</div><p>${esc(p.Bio)}</p>
  </div>
@@ -145,7 +146,7 @@ function render(data) {
  </article>
  <article id="profession">
  <div class="page-title"><h1>Profession</h1></div>
- <div class="work glass"><img src="${esc(p["Portrait image"])}" alt=""><div><h2>${esc(p.Name)} ${verified}</h2><p>${esc(p.Badge)}</p>${contact}</div></div>
+ <div class="work glass"><img src="${esc(portrait)}" alt=""><div><h2>${esc(p.Name)} ${verified}</h2><p>${esc(p.Badge)}</p>${contact}</div></div>
  <div class="services">${[1, 3, 6, 4].map((id) => card(id)).join("")}</div>
  </article>
  <article id="social">
@@ -176,6 +177,17 @@ function render(data) {
    )
    .join("")}</div>
  </article>`;
+  if (portrait !== "/avatar.webp") {
+    for (const img of main.querySelectorAll(".portrait img, .work img")) {
+      img.addEventListener(
+        "error",
+        () => {
+          img.src = "/avatar.webp";
+        },
+        { once: true },
+      );
+    }
+  }
   const bar = document.querySelector(".tabbar");
   bar.innerHTML = pages
     .map(

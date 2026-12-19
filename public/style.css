@@ -259,7 +259,7 @@ header button {
   position: relative;
   isolation: isolate;
 }
-img[src="/avatar.webp"] {
+.work img[src="/avatar.webp"] {
   background: var(--blue) padding-box;
 }
 .portrait img {
