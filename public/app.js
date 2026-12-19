@@ -60,6 +60,7 @@ function showPage(navigating) {
   if (!main.querySelector("article")) return;
   const [slug, label] =
     pages.find(([key]) => location.pathname === "/" + key) || pages[0];
+  main.dataset.page = slug;
   for (const page of main.querySelectorAll("article")) {
     page.hidden = page.id !== slug;
     if (page.hidden) page.querySelector("audio")?.pause();
@@ -131,24 +132,36 @@ function render(data) {
     : "";
   const music = `<div class="music"><img src="${esc(m["Album image"])}" alt=""><span>${esc(m.Label)}<b>${esc(m.Title)}</b>${esc(m.Artist)}</span>${m.URL ? `<a class="cta" aria-label="Open music" target="_blank" rel="noopener" href="${esc(m.URL)}">${icon("Music")}</a>` : ""}</div>
  ${m["Audio URL"] ? `<audio controls src="${esc(m["Audio URL"])}"></audio>` : ""}`;
+  const personalImages = data["Personal images"] ?? {};
+  const cover = personalImages["Cover image"] || "/personal-cover.webp";
+  const storyPortrait =
+    personalImages["Story portrait image"] || "/story-portrait.webp";
+  const storyBackground = personalImages["Story background image"];
   main.innerHTML = `
  <header><strong><img class="default-logo" src="/header-logo.webp" alt="">${esc(p.Brand)}<sup>®</sup></strong>
  <button id="share" class="glass" aria-label="Share profile">${icon("Share2")}</button>
  <button id="more" class="glass" aria-label="More options">${icon("Ellipsis")}</button></header>
  <article id="personal">
  <div class="hero">
+ <div class="personal-cover" aria-hidden="true">
+   <img src="${esc(cover)}" alt="" fetchpriority="high">
+   <span class="flight-trail">${icon("Plane")}</span>
+ </div>
  <div class="portrait"><i></i><picture><img src="${esc(portrait)}" alt="${esc(p.Name)}"></picture>${verified}</div>
  <h1>${esc(p.Name)} ${verified}</h1>
  <div class="tag">${esc(p.Tagline)}</div><p>${esc(p.Bio)}</p>
  </div>
  <div class="panel liquid-glass story-card">
  <div class="story-banner">
-   <div class="story-banner-sky" aria-hidden="true"></div>
-   <div class="story-banner-name">SURESH</div>
-   <img class="story-banner-portrait" src="/story-portrait.webp" alt="">
+   <div class="story-banner-sky" aria-hidden="true">${storyBackground ? `<img src="${esc(storyBackground)}" alt="">` : ""}</div>
+   <div class="story-banner-heading">
+     <span>Behind the lens</span>
+     <h2>${esc(p["Story button"])}</h2>
+   </div>
+   <img class="story-banner-portrait" src="${esc(storyPortrait)}" alt="">
    <div class="story-banner-blur" aria-hidden="true"></div>
  </div>
- <h2>${esc(p["Story button"])}</h2><p>${esc(p.Story)}</p></div>
+ <p>${esc(p.Story)}</p></div>
  ${data.Charts ? profileCharts(data.Charts) : ""}
  <div class="panel liquid-glass">${music}</div>
  </article>

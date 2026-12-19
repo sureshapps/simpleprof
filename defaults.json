@@ -1,18 +1,23 @@
 {
   "Profile": {
-    "Brand": "BioLinkRS",
+    "Brand": "SureshKS",
     "Logo image": "",
-    "Name": "Sofia Lane",
+    "Name": "SureshKS",
     "Verified": true,
     "Portrait image": "/avatar.webp",
     "Badge": "Digital Creator",
-    "Tagline": "Travel Creator ✈️ • Lifestyle • Photography",
+    "Tagline": "Travel Creator • Lifestyle • Photography",
     "Bio": "Exploring the world, capturing stories, and sharing what I love. 💙",
     "Contact button": "Work With Me",
     "Contact URL": "mailto:hello@example.com",
     "Story button": "My Story",
-    "Story": "Hi, I’m Sofia! I started documenting my travels to remember the little things — a quiet café, the color of the sea, a favorite outfit. Now I share those moments here along with my guides and editing tips.",
+    "Story": "I travel to remember the little things — a quiet café, the colour of the sea, a favourite outfit. Here I share those moments, along with my guides and editing tips.",
     "Background image": ""
+  },
+  "Personal images": {
+    "Cover image": "/personal-cover.webp",
+    "Story portrait image": "/story-portrait.webp",
+    "Story background image": ""
   },
   "Charts": {
     "Skills": "JavaScript, React, Node.js, SQL, CSS",

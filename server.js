@@ -145,6 +145,10 @@ async function readProfile() {
   const { themeVersion, ...profile } = JSON.parse(row.content);
   if (themeVersion === 3) {
     profile.Profile = { ...defaults.Profile, ...profile.Profile };
+    profile["Personal images"] = {
+      ...defaults["Personal images"],
+      ...profile["Personal images"],
+    };
     if (profile.Charts) delete profile.Charts["Show sample data label"];
     return { ...defaults, ...profile };
   }
@@ -277,7 +281,11 @@ function valid(group, k, v, original) {
     );
   }
   if (group === "Colors") return /^#[a-f0-9]{6}$/i.test(v);
-  if (["Logo image", "Background image"].includes(k) && !v) return true;
+  if (
+    ["Logo image", "Background image", "Story background image"].includes(k) &&
+    !v
+  )
+    return true;
   if (k === "Logo image" && /^\/[\w-]+\.(?:png|webp|jpe?g)$/i.test(v))
     return true;
   if (k.endsWith("image"))

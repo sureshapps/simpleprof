@@ -74,7 +74,20 @@ form.onsubmit = async (e) => {
           "Separate entries with commas. Enter five skills and five creativity categories (up to 24 characters each). Design shares must total 100. Use seven months (up to three characters each) with seven scores per role. All values are whole numbers from 0 to 100.";
         panel.append(hint);
       }
-      for (const k of Object.keys(fields)) field(panel, group, k, fields);
+      for (const k of Object.keys(fields)) {
+        if (group === "Profile" && ["Portrait image", "Logo image"].includes(k))
+          continue;
+        field(panel, group, k, fields);
+      }
+      if (group === "Personal images") {
+        const hint = document.createElement("p");
+        hint.textContent =
+          "Clear the story background image to use the blue design. Use a transparent portrait to keep the layered story effect.";
+        title.after(hint);
+        for (const key of ["Portrait image", "Logo image"]) {
+          field(panel, "Profile", key, profile.Profile);
+        }
+      }
       $("#fields").append(panel);
     }
     form.reset();
@@ -193,7 +206,7 @@ function field(panel, group, k, fields) {
     try {
       const bitmap = await createImageBitmap(file.files[0]);
       const canvas = document.createElement("canvas");
-      const portrait = k === "Portrait image";
+      const portrait = k === "Portrait image" || k === "Story portrait image";
       const png = logo || portrait;
       const limit = logo ? 512 : portrait ? 800 : 1800;
       const scale = Math.min(1, limit / Math.max(bitmap.width, bitmap.height));

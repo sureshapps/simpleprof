@@ -1585,22 +1585,6 @@ html.app {
     calc(var(--banner-y, 0) * -6px)
   );
 }
-.story-banner-name {
-  position: absolute;
-  inset: 6% 0 auto;
-  text-align: center;
-  color: white;
-  font-size: clamp(64px, 20cqw, 168px);
-  font-weight: 1000;
-  line-height: 0.95;
-  letter-spacing: -0.07em;
-  text-shadow: 0 3px 15px #12375336;
-  transform: translate(
-      calc(var(--banner-x, 0) * -12px),
-      calc(var(--banner-y, 0) * -7px)
-    )
-    scaleX(0.88);
-}
 .story-banner-portrait {
   position: absolute;
   inset: auto 0 -17% 0;
@@ -1627,9 +1611,6 @@ html.app {
   .story-banner-sky,
   .story-banner-portrait {
     transform: none;
-  }
-  .story-banner-name {
-    transform: scaleX(0.88);
   }
 }
 
@@ -1674,4 +1655,185 @@ html.app {
 }
 .profile .tabbar .tab-icon svg {
   filter: drop-shadow(0 1px 1px #101c2b9c);
+}
+
+.profile main[data-page="personal"] {
+  --cover-height: clamp(190px, 58cqw, 440px);
+  --profile-photo-size: clamp(112px, 36cqw, 248px);
+}
+.screen:has(main[data-page="personal"]) {
+  background: linear-gradient(#fff0 165px, #fbfdff 530px);
+}
+.profile main[data-page="personal"] header {
+  color: white;
+  padding-inline: clamp(4px, 2cqw, 16px);
+  font-size: clamp(12px, 3cqw, 21px);
+}
+.profile main[data-page="personal"] header strong {
+  text-shadow: 0 2px 6px #06234e9c;
+}
+.profile main[data-page="personal"] header strong :is(img, sup) {
+  display: none;
+}
+.profile main[data-page="personal"] header button {
+  border-color: #fff9;
+  color: #112247;
+  background: #fffffff5;
+  box-shadow: 0 3px 10px #06234e35;
+}
+.profile main[data-page="personal"] header svg {
+  filter: none;
+}
+#personal .hero {
+  position: relative;
+  isolation: isolate;
+  padding-top: calc(var(--cover-height) - var(--profile-photo-size) * 0.74);
+}
+.personal-cover {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: var(--cover-height);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 0 0 50% 50% / 0 0 8% 8%;
+  background: #1676b2;
+}
+.personal-cover img {
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+}
+.personal-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#03254d60, transparent 40%);
+  pointer-events: none;
+}
+.flight-trail {
+  position: absolute;
+  z-index: 1;
+  top: 23%;
+  left: 40%;
+  width: 31%;
+  height: 16%;
+  border-top: 1.5px dashed #fff;
+  border-radius: 64% 40% 0 0;
+  transform: rotate(-17deg);
+  opacity: 0.95;
+  color: white;
+}
+.flight-trail svg {
+  position: absolute;
+  right: -6px;
+  top: -0.6em;
+  transform: rotate(12deg);
+  fill: white;
+}
+#personal .portrait {
+  width: var(--profile-photo-size);
+}
+#personal .portrait > i,
+#personal .portrait::before,
+#personal .portrait::after,
+#personal .portrait > svg {
+  display: none;
+}
+#personal .portrait picture {
+  background: linear-gradient(145deg, #87c6ed, #e6f5ff);
+  border: clamp(3px, 0.8cqw, 6px) solid #fff;
+}
+#personal .portrait picture::after {
+  content: none;
+}
+#personal .hero h1 {
+  margin-top: 0.18em;
+}
+#personal .story-card {
+  padding: 0;
+  background: #ffffffa8;
+  border: 0;
+  box-shadow: none;
+}
+#personal .story-card > p {
+  margin: 0;
+  padding: clamp(16px, 4cqw, 32px);
+}
+.story-banner {
+  aspect-ratio: 2.53;
+  min-height: 140px;
+  margin: 0;
+}
+.story-banner-sky {
+  background:
+    repeating-radial-gradient(
+      ellipse at 13% 110%,
+      transparent 0 13px,
+      #9ce3ff44 14px,
+      transparent 15px 23px
+    ),
+    radial-gradient(ellipse at 32% 65%, #006ab4, transparent 66%),
+    linear-gradient(115deg, #134991, #062756);
+}
+.story-banner-sky img {
+  height: 100%;
+}
+.story-banner-heading {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 7%;
+  width: 48%;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  color: white;
+  text-shadow: 0 2px 5px #001f52b3;
+  transform: translate(
+    calc(var(--banner-x, 0) * -12px),
+    calc(var(--banner-y, 0) * -7px)
+  );
+}
+.story-banner-heading span {
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  font-size: clamp(9px, 2.4cqw, 19px);
+  font-weight: 800;
+}
+.story-banner-heading h2 {
+  margin: 0.12em 0 0;
+  font-size: clamp(24px, 8cqw, 68px);
+}
+.story-banner-heading h2::after {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 0.13em;
+  margin: 0.2em auto 0;
+  border-top: 0.055em solid white;
+  border-radius: 50%;
+  transform: rotate(-5deg);
+}
+.story-banner-portrait {
+  inset: auto 1% -30% auto;
+  width: 55%;
+  height: 130%;
+  object-fit: contain;
+  object-position: top center;
+}
+.story-banner-blur {
+  z-index: 1;
+  inset-block-start: 78%;
+  backdrop-filter: blur(5px);
+  background: linear-gradient(transparent, #081c4166);
+}
+@media (max-width: 700px) {
+  .personal-cover {
+    inset-inline: calc((100% - 100vw) / 2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-banner-heading {
+    transform: none;
+  }
 }
