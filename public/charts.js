@@ -26,23 +26,32 @@ function profileCharts(data) {
         if (prefix === "creativity") {
           return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="96">
           <stop offset="67%" stop-color="${start}"/>
-          <stop offset="81%" stop-color="${end}"/>
+          <stop offset="76%" stop-color="${end}"/>
+          <stop offset="82%" stop-color="color-mix(in srgb, ${end} 75%, white)"/>
           <stop offset="91%" stop-color="${end}"/>
-          <stop offset="100%" stop-color="${start}"/>
+          <stop offset="100%" stop-color="color-mix(in srgb, ${start} 78%, #172b57)"/>
         </radialGradient>`;
         }
         return `<linearGradient id="${id}" x2="85%" y2="100%">
-        <stop stop-color="${end}"/><stop offset="100%" stop-color="${start}"/>
+        <stop stop-color="color-mix(in srgb, ${end} 55%, white)"/>
+        <stop offset="32%" stop-color="${end}"/>
+        <stop offset="47%" stop-color="color-mix(in srgb, ${end} 85%, white)"/>
+        <stop offset="54%" stop-color="${start}"/>
+        <stop offset="100%" stop-color="color-mix(in srgb, ${start} 77%, #172b57)"/>
       </linearGradient>`;
       })
       .join("")}
     <filter id="${prefix}-bevel" x="-20%" y="-20%" width="140%" height="145%" color-interpolation-filters="sRGB">
-      <feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#172b57" flood-opacity=".28" result="raised"/>
-      <feOffset in="SourceAlpha" dx="1.5" dy="2" result="offset"/>
+      <feDropShadow dx="0.5" dy="3.8" stdDeviation="2.2" flood-color="#172b57" flood-opacity=".38" result="raised"/>
+      <feOffset in="SourceAlpha" dx="2.2" dy="3" result="offset"/>
       <feComposite in="SourceAlpha" in2="offset" operator="out" result="edge"/>
-      <feFlood flood-color="#fff" flood-opacity=".58" result="shine"/>
+      <feFlood flood-color="#fff" flood-opacity=".84" result="shine"/>
       <feComposite in="shine" in2="edge" operator="in" result="highlight"/>
-      <feMerge><feMergeNode in="raised"/><feMergeNode in="highlight"/></feMerge>
+      <feOffset in="SourceAlpha" dx="-2" dy="-3" result="reverseOffset"/>
+      <feComposite in="SourceAlpha" in2="reverseOffset" operator="out" result="lowerEdge"/>
+      <feFlood flood-color="#14284e" flood-opacity=".34" result="edgeShade"/>
+      <feComposite in="edgeShade" in2="lowerEdge" operator="in" result="bevelShade"/>
+      <feMerge><feMergeNode in="raised"/><feMergeNode in="bevelShade"/><feMergeNode in="highlight"/></feMerge>
     </filter></defs>`;
   const skills = scores("Skill scores"),
     shares = scores("Design shares");
@@ -121,7 +130,6 @@ function profileCharts(data) {
     )
     .join("");
   return `<div class="charts">
-  ${data["Show sample data label"] ? '<span class="sample-note">Sample data</span>' : ""}
   ${card("Skills", "Developer", polar, skills, skillsPalette, "%")}
   ${card("Creativity", "Designer", donut, shares, creativityPalette, "%")}
   <div class="liquid-glass chart performance"><h2>Performance</h2>

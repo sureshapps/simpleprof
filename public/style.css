@@ -1272,18 +1272,8 @@ html.app {
   gap: var(--gap);
   margin-top: var(--gap);
 }
-.sample-note,
 .performance {
   grid-column: 1/-1;
-}
-.sample-note {
-  justify-self: end;
-  background: var(--Card);
-  padding: 4px 12px;
-  border-radius: 24px;
-  font-size: 12px;
-  font-weight: 650;
-  margin-bottom: -6px;
 }
 .chart {
   padding: clamp(10px, 3cqw, 26px);

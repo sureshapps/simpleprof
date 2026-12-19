@@ -145,6 +145,7 @@ async function readProfile() {
   const { themeVersion, ...profile } = JSON.parse(row.content);
   if (themeVersion === 3) {
     profile.Profile = { ...defaults.Profile, ...profile.Profile };
+    if (profile.Charts) delete profile.Charts["Show sample data label"];
     return { ...defaults, ...profile };
   }
   // Only replace stock values. Older profiles may have different sets of fields.

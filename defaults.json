@@ -15,7 +15,6 @@
     "Background image": ""
   },
   "Charts": {
-    "Show sample data label": true,
     "Skills": "JavaScript, React, Node.js, SQL, CSS",
     "Skill scores": "92, 84, 78, 70, 96",
     "Creativity": "UI design, Branding, Motion, Illustration, UX design",
