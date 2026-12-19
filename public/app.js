@@ -34,6 +34,47 @@ async function refresh() {
   }
 }
 dialog.addEventListener("close", () => section.replaceChildren());
+const pages = [
+  ["personal", "Personal", "UserRound"],
+  ["profession", "Profession", "BriefcaseBusiness"],
+  ["social", "Social", "UsersRound"],
+  ["journey", "Journey", "MapPinned"],
+];
+const screenView = document.querySelector(".screen");
+function showPage(navigating) {
+  if (!main.querySelector("article")) return;
+  const [slug, label] =
+    pages.find(([key]) => location.pathname === "/" + key) || pages[0];
+  for (const page of main.querySelectorAll("article")) {
+    page.hidden = page.id !== slug;
+    if (page.hidden) page.querySelector("audio")?.pause();
+  }
+  for (const link of document.querySelectorAll(".tabbar a")) {
+    if (link.pathname === "/" + slug) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  document.title =
+    label + " | " + main.querySelector(".hero h1").textContent.trim();
+  if (navigating) {
+    dialog.close();
+    screenView.scrollTop = 0;
+    const heading = main.querySelector("article:not([hidden]) h1");
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+}
+window.addEventListener("popstate", () => showPage(true));
+// WebKit also exposes multi-touch zoom as a gesture event.
+document.addEventListener("gesturestart", (event) => event.preventDefault(), {
+  passive: false,
+});
+document.addEventListener(
+  "touchmove",
+  (event) => {
+    if (event.touches.length > 1) event.preventDefault();
+  },
+  { passive: false },
+);
 function render(data) {
   for (const [key, value] of Object.entries(data.Colors))
     document.documentElement.style.setProperty("--" + key, value);
@@ -45,43 +86,73 @@ function render(data) {
     Newsletter: n,
     Gallery: g,
   } = data;
-  document.title = p.Name + " | " + p.Brand;
+
   const action = (key, html, cls) => {
     const url = data[key].URL;
     return url
       ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${html}</a>`
       : `<button class="${cls}" data-detail="${key}">${html}</button>`;
   };
-  const card = (id, compact = false) => {
+  const card = (id) => {
     const key = "Link " + id,
       l = data[key];
     return action(
       key,
-      `${icon(l.Icon)}<span><b>${esc(l.Title)}</b>${compact ? "" : esc(l.Subtitle)}</span>${icon("ChevronRight")}`,
-      compact ? "glass shortcut" : "glass link",
+      `${icon(l.Icon)}<span><b>${esc(l.Title)}</b>${esc(l.Subtitle)}</span>${icon("ChevronRight")}`,
+      "glass link",
     );
   };
   const verified = p.Verified ? icon("BadgeCheck") : "";
   const subscribeForm = `<form class="subscribe"><input type="email" required aria-label="Email address" placeholder="Your email address…"><button class="cta">${esc(n.Button)} ${icon("ArrowRight")}</button><output role="status"></output></form>`;
+  const scenery = document.querySelector(".scenery");
+  const bg = p["Background image"];
+  scenery.style.backgroundImage = bg
+    ? "linear-gradient(#eff5ffcc,#eff5ff66),url(" + JSON.stringify(bg) + ")"
+    : "";
+  scenery.classList.toggle("custom", Boolean(bg));
+  const contact = p["Contact URL"]
+    ? `<a class="cta contact" href="${esc(p["Contact URL"])}">${icon("Mail")}${esc(p["Contact button"])}${icon("ArrowUpRight")}</a>`
+    : "";
+  const music = `<div class="music"><img src="${esc(m["Album image"])}" alt=""><span>${esc(m.Label)}<b>${esc(m.Title)}</b>${esc(m.Artist)}</span>${m.URL ? `<a class="cta" aria-label="Open music" target="_blank" rel="noopener" href="${esc(m.URL)}">${icon("Music")}</a>` : ""}</div>
+ ${m["Audio URL"] ? `<audio controls src="${esc(m["Audio URL"])}"></audio>` : ""}`;
   main.innerHTML = `
  <header><strong><svg viewBox="0 0 32 36" fill="none"><defs><linearGradient id="logo" x2=".6" y2="1"><stop stop-color="var(--Glow)"/><stop offset="1" stop-color="var(--Accent)"/></linearGradient></defs><path d="M6 5V21a10 10 0 1 0 11-10" stroke="url(#logo)" stroke-width="10" stroke-linecap="round"/></svg>${esc(p.Brand)}<sup>®</sup></strong>
  <button id="share" class="glass" aria-label="Share profile">${icon("Share2")}</button>
  <button id="more" class="glass" aria-label="More options">${icon("Ellipsis")}</button></header>
+ <article id="personal">
  <div class="hero">
  <div class="portrait"><i></i><img src="${esc(p["Portrait image"])}" alt="${esc(p.Name)}">${verified}</div>
  <h1>${esc(p.Name)} ${verified}</h1>
  <div class="tag">${esc(p.Tagline)}</div><p>${esc(p.Bio)}</p>
- <nav aria-label="Social media">${Object.entries(data["Social links"])
+ </div>
+ <div class="panel glass"><h2>${esc(p["Story button"])}</h2><p>${esc(p.Story)}</p></div>
+ <div class="panel glass">${music}</div>
+ </article>
+ <article id="profession">
+ <div class="page-title"><h1>Profession</h1></div>
+ <div class="work glass"><img src="${esc(p["Portrait image"])}" alt=""><div><h2>${esc(p.Name)} ${verified}</h2><p>${esc(p.Badge)}</p>${contact}</div></div>
+ <div class="services">${[1, 3, 6, 4].map((id) => card(id)).join("")}</div>
+ </article>
+ <article id="social">
+ <div class="page-title"><h1>Social Media Connection</h1></div>
+ <nav class="networks" aria-label="Social media">${Object.entries(
+   data["Social links"],
+ )
    .filter(([, url]) => url)
    .map(
      ([name, url]) =>
-       `<a class="${name}" href="${esc(url)}" target="_blank" rel="noopener"><img alt="${name}" src="/${name}.svg"></a>`,
+       `<a class="glass" href="${esc(url)}" target="_blank" rel="noopener"><i class="${name}"><img alt="" src="/${name}.svg"></i>${name}${icon("ArrowUpRight")}</a>`,
    )
-   .join("")}</nav></div>
- <div class="shortcuts">${[2, 1, 3, 4].map((id) => card(id, true)).join("")}</div>
+   .join("")}</nav>
+
+ ${card(7)}
+ <div class="panel glass"><h2>${esc(n.Title)}</h2><p>${esc(n.Subtitle)}</p>${subscribeForm}</div>
+ </article>
+ <article id="journey">
+ <div class="page-title"><h1>Journey</h1></div>
  ${action("Feature", `<img src="${esc(f["Cover image"])}" alt=""><small>${icon("Star")} ${esc(f.Label)}</small><b>${esc(f.Title)}</b><span>${esc(f.Subtitle)}</span><em class="cta">${esc(f.Button)} ${icon("ArrowRight")}</em>`, "feature")}
  <div class="grid">
- <div class="links">${[5, 6, 7].map((id) => card(id)).join("")}</div>
+ <div class="links">${[2, 5].map((id) => card(id)).join("")}</div>
  <button class="video" aria-label="Play ${esc(v.Title)}"><img src="${esc(v["Poster image"])}" alt=""><i>${icon("Play")}</i><small>${icon("Play")} ${esc(v.Duration)}</small></button></div>
  <div class="gallery">${Object.values(g)
    .map(
@@ -89,54 +160,34 @@ function render(data) {
        `<button aria-label="View photo ${i + 1}"><img alt="" src="${esc(url)}"></button>`,
    )
    .join("")}</div>
- `;
+ </article>`;
   const bar = document.querySelector(".tabbar");
-  const tabs = [
-    ["House", "Home"],
-    ["Compass", "Explore"],
-    ["CirclePlay", "Video"],
-    ["Images", "Gallery"],
-    ["Mail", n.Button || "Subscribe"],
-  ];
-  bar.innerHTML = tabs
+  bar.innerHTML = pages
     .map(
-      ([glyph, label], i) =>
-        `<button ${i === 0 ? 'aria-current="page"' : 'aria-haspopup="dialog"'}>${icon(glyph)}<span>${esc(label)}</span></button>`,
+      ([slug, label, glyph]) =>
+        `<a href="/${slug}">${icon(glyph)}<span>${label}</span></a>`,
     )
     .join("");
   bar.hidden = false;
-  const [home, explore, video, photos, subscribe] = bar.children;
-  home.onclick = () =>
-    window.scrollTo({
-      top: 0,
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
-  explore.onclick = () => {
-    openBox(`<h2>Explore</h2><div class="explore"></div>`);
-    const list = section.querySelector(".explore");
-    for (const key of ["Feature", "Link 5", "Link 6", "Link 7"]) {
-      list.insertAdjacentHTML(
-        "beforeend",
-        action(
-          key,
-          icon(data[key].Icon || "Compass") + esc(data[key].Title),
-          "glass",
-        ),
-      );
-    }
-    connectDetails(list);
+  bar.onclick = (event) => {
+    const link = event.target.closest("a");
+    if (
+      !link ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    if (location.pathname !== link.pathname)
+      history.pushState(null, "", link.pathname);
+    showPage(true);
   };
-  video.onclick = () => main.querySelector(".video").click();
-  photos.onclick = () => showPhoto(0);
-  subscribe.onclick = () =>
-    openBox(
-      `<h2>${esc(n.Title)}</h2><p>${esc(n.Subtitle)}</p>${subscribeForm}`,
-    );
+  showPage(false);
   const on = (selector, fn) => (main.querySelector(selector).onclick = fn);
   on("#share", async () => {
-    const url = location.origin + "/";
+    const url = location.origin + location.pathname;
     if (navigator.share) {
       try {
         await navigator.share({ url, title: document.title });
@@ -161,9 +212,7 @@ function render(data) {
   on("#more", () => {
     openBox(`<h2>${esc(p.Name)}</h2><p>${esc(p.Badge)}</p>
  <button class="glass">${icon("User")}${esc(p["Story button"])}</button>
- ${p["Contact URL"] ? `<a class="glass" href="${esc(p["Contact URL"])}">${icon("Mail")}${esc(p["Contact button"])}</a>` : ""}
- <p>${esc(m.Label)}</p><div class="music"><img src="${esc(m["Album image"])}" alt=""><span><b>${esc(m.Title)}</b>${esc(m.Artist)}</span>${m.URL ? `<a class="cta" aria-label="Open music" target="_blank" rel="noopener" href="${esc(m.URL)}">${icon("Music")}</a>` : ""}</div>
- ${m["Audio URL"] ? `<audio controls src="${esc(m["Audio URL"])}"></audio>` : ""}`);
+ ${contact}<br>${music}`);
     section.querySelector("button").onclick = () =>
       openBox(`<h2>${esc(p["Story button"])}</h2><p>${esc(p.Story)}</p>`);
   });

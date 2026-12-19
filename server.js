@@ -124,6 +124,9 @@ app.use("/api", (req, res, next) => {
   next();
 });
 app.use(express.json(), express.static("public"));
+app.get(["/personal", "/profession", "/social", "/journey"], (req, res) =>
+  res.sendFile("public/index.html", { root: "." }),
+);
 app.get("/admin", (req, res) => res.redirect("/admin.html"));
 if (local) app.use("/images", express.static("data/images"));
 const previousPalette = {
@@ -140,7 +143,10 @@ async function readProfile() {
   const [row] = await query("SELECT content FROM profile WHERE id=1");
   if (!row) return null;
   const { themeVersion, ...profile } = JSON.parse(row.content);
-  if (themeVersion === 3) return profile;
+  if (themeVersion === 3) {
+    profile.Profile["Background image"] ??= "";
+    return profile;
+  }
   // Only replace stock values. Older profiles may have different sets of fields.
   const ivoryPalette = {
     Background: "#f5ebe1",
@@ -251,6 +257,7 @@ function valid(group, k, v, original) {
   if (typeof original === "boolean") return typeof v === "boolean";
   if (typeof v !== "string" || v.length > 5000) return false;
   if (group === "Colors") return /^#[a-f0-9]{6}$/i.test(v);
+  if (k === "Background image" && !v) return true;
   if (k.endsWith("image"))
     return (
       /^\/(images\/[a-f0-9]+\.jpg|\w+\.webp)$/.test(v) ||

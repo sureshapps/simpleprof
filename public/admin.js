@@ -129,8 +129,15 @@ function field(panel, group, k, fields) {
   if (!k.endsWith("image")) return;
   const img = document.createElement("img"),
     file = document.createElement("input");
-  img.src = input.value;
-  input.onchange = () => (img.src = input.value);
+  function preview() {
+    img.hidden = !input.value;
+    if (input.value) img.src = input.value;
+    else img.removeAttribute("src");
+  }
+  if (k === "Background image")
+    input.placeholder = "HTTPS URL or upload. Clear for the blue background.";
+  input.onchange = preview;
+  preview();
   file.type = "file";
   file.accept = "image/*";
   file.setAttribute("aria-label", "Upload " + k);
@@ -163,7 +170,7 @@ function field(panel, group, k, fields) {
       ).json();
       input.value = path;
       input.oninput();
-      img.src = path;
+      preview();
     } catch (error) {
       report("Upload failed. " + error.message);
     } finally {

@@ -4,10 +4,41 @@
   "buildCommand": "npm run build",
   "outputDirectory": "public",
   "rewrites": [
-    { "source": "/", "destination": "/index.html" },
-    { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/api/:path*", "destination": "/api/backend" },
-    { "source": "/images/:path*", "destination": "/api/backend" },
-    { "source": "/:icon.svg", "destination": "/api/backend" }
+    {
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/personal",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/profession",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/social",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/journey",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/backend"
+    },
+    {
+      "source": "/images/:path*",
+      "destination": "/api/backend"
+    },
+    {
+      "source": "/:icon.svg",
+      "destination": "/api/backend"
+    }
   ]
 }
