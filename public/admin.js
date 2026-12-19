@@ -173,7 +173,7 @@ function field(panel, group, k, fields) {
     else img.removeAttribute("src");
   }
   if (k === "Background image")
-    input.placeholder = "HTTPS URL or upload. Clear for the blue background.";
+    input.placeholder = "HTTPS URL or upload. Clear to show the animated mesh.";
   if (logo) {
     input.placeholder =
       "Upload, paste an HTTPS URL or enter a local image path";

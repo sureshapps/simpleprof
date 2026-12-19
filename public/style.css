@@ -130,72 +130,79 @@ img {
   pointer-events: none;
   z-index: -1;
   background:
-    radial-gradient(
-      ellipse at 50% 35%,
-      color-mix(in srgb, var(--Card) 94%, transparent),
-      transparent 54%
-    ),
-    radial-gradient(
-      ellipse at 10% 105%,
-      color-mix(in srgb, var(--Highlight) 36%, transparent),
-      transparent 24%
-    ),
-    linear-gradient(
-      125deg,
-      var(--Background),
-      color-mix(in srgb, var(--Wave) 56%, var(--Card)) 65%,
-      var(--Wave)
-    );
+    radial-gradient(ellipse at 50% 42%, #f1f8ff 0%, #f1f8ff00 62%),
+    linear-gradient(150deg, #cadfff 6%, #e7f3ff 48%, #c3edf9 100%);
 }
-.scenery:before,
-.scenery:after {
+/* Keep the mesh behind the scroll view so it moves continuously between tabs. */
+.scenery::before,
+.scenery::after {
   content: "";
   position: absolute;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: min(58vw, 540px);
-  pointer-events: none;
+  inset: -20%;
 }
-.scenery:before {
+.scenery::before {
   background:
     radial-gradient(
-      ellipse 17% 54% at 108% 46%,
-      var(--shade) 99%,
-      transparent 100%
+      ellipse at 25% 29%,
+      #5599f9ba,
+      #5599f93d 32%,
+      transparent 58%
     ),
     radial-gradient(
-      ellipse 20% 52% at 95% 95%,
-      transparent 25%,
-      var(--shade) 99%,
-      transparent 100%
+      ellipse at 76% 68%,
+      #3cddf3ad,
+      #3cddf342 32%,
+      transparent 55%
     ),
-    linear-gradient(
-      140deg,
-      transparent 17%,
-      var(--shade) 17.2%,
-      transparent 35%
-    );
-  mask-image: linear-gradient(black 42%, transparent);
+    radial-gradient(ellipse at 53% 89%, #80baff62, transparent 48%);
 }
-.scenery:after {
-  top: auto;
-  bottom: 0;
-  height: 18%;
+.scenery::after {
   background:
-    linear-gradient(
-      140deg,
-      transparent 83%,
-      var(--shade) 83.2%,
-      var(--Highlight) 94%,
-      var(--Accent)
+    radial-gradient(
+      ellipse at 80% 21%,
+      #b4a5ff8c,
+      #b4a5ff25 24%,
+      transparent 43%
     ),
     radial-gradient(
-      ellipse 25% 130% at -12% 97%,
-      var(--Accent),
-      var(--Glow) 65%,
-      transparent 66%
-    );
-  opacity: 0.72;
+      ellipse at 19% 77%,
+      #67e9f1aa,
+      #67e9f137 27%,
+      transparent 49%
+    ),
+    radial-gradient(ellipse at 46% 42%, #e9faffb5, transparent 46%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scenery:not(.custom)::before {
+    animation: mesh-current 28s ease-in-out infinite;
+  }
+  .scenery:not(.custom)::after {
+    animation: mesh-light 28s ease-in-out -6s infinite;
+  }
+}
+@keyframes mesh-current {
+  0%,
+  100% {
+    transform: translate(-5%, -3%) scale(1.01);
+  }
+  33% {
+    transform: translate(7%, -4%) scale(1.08);
+  }
+  66% {
+    transform: translate(1%, 6%) scale(1.03);
+  }
+}
+@keyframes mesh-light {
+  0%,
+  100% {
+    transform: translate(3%, -4%);
+  }
+  33% {
+    transform: translate(-6%, 5%) scale(1.08);
+  }
+  66% {
+    transform: translate(4%, 2%) scale(1.02);
+  }
 }
 .profile main {
   container-type: inline-size;
@@ -772,25 +779,6 @@ section > button {
     gap: 1.9cqw;
   }
 }
-.scenery i {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  right: 95%;
-  top: min(36vw, 300px);
-  width: min(48vw, 400px);
-  height: min(9vw, 80px);
-  border-radius: 10cqw;
-  transform: translateX(18%) rotate(-42deg);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--Highlight) 62%,
-    var(--Accent) 80%,
-    var(--Wave)
-  );
-  opacity: 0.63;
-}
 .profile header {
   pointer-events: none;
 }
@@ -798,10 +786,6 @@ section > button {
   pointer-events: auto;
 }
 @media (max-width: 700px) {
-  .scenery i {
-    top: 33vw;
-    transform: translateX(24%) rotate(-42deg);
-  }
   .feature span {
     max-width: 11em;
   }
@@ -1030,8 +1014,7 @@ html.app {
   background-size: cover;
 }
 .scenery.custom::before,
-.scenery.custom::after,
-.scenery.custom i {
+.scenery.custom::after {
   display: none;
 }
 .app button,
@@ -1527,7 +1510,7 @@ html.app {
   --profile-photo-size: clamp(112px, 36cqw, 248px);
 }
 .screen:has(main[data-page="personal"]) {
-  background: linear-gradient(#fff0 165px, #fbfdff 530px);
+  background: linear-gradient(transparent 165px, rgb(248 252 255 / 25%) 530px);
 }
 .profile main[data-page="personal"] header {
   color: white;
