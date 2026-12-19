@@ -131,12 +131,12 @@ function field(panel, group, k, fields) {
     file = document.createElement("input");
   const logo = k === "Logo image";
   async function preview() {
-    const path = input.value;
+    const path = input.value || (logo ? "/header-logo.webp" : "");
     if (logo && path) {
       img.hidden = true;
       try {
         const image = await loadProfileLogo(path);
-        if (input.value !== path) return;
+        if ((input.value || "/header-logo.webp") !== path) return;
         img.referrerPolicy = "no-referrer";
         img.src = image.src;
         img.hidden = false;
@@ -155,7 +155,7 @@ function field(panel, group, k, fields) {
   if (k === "Background image")
     input.placeholder = "HTTPS URL or upload. Clear for the blue background.";
   if (logo) {
-    input.placeholder = "Upload, paste an HTTPS URL or enter /gold-coin.png";
+    input.placeholder = "Upload, paste an HTTPS URL or enter a local image path";
     img.alt = "Logo preview";
 
     const reset = document.createElement("button");

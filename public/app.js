@@ -16,7 +16,7 @@ dialog.onclick = (e) => {
 let lastProfile,
   requestId = 0;
 async function showLogo(path) {
-  const fallback = main.querySelector("header strong svg");
+  const fallback = main.querySelector("header strong .default-logo");
   if (!path || !fallback || fallback.dataset.loading) return;
   fallback.dataset.loading = "true";
   try {
@@ -131,7 +131,7 @@ function render(data) {
   const music = `<div class="music"><img src="${esc(m["Album image"])}" alt=""><span>${esc(m.Label)}<b>${esc(m.Title)}</b>${esc(m.Artist)}</span>${m.URL ? `<a class="cta" aria-label="Open music" target="_blank" rel="noopener" href="${esc(m.URL)}">${icon("Music")}</a>` : ""}</div>
  ${m["Audio URL"] ? `<audio controls src="${esc(m["Audio URL"])}"></audio>` : ""}`;
   main.innerHTML = `
- <header><strong><svg viewBox="0 0 32 36" fill="none"><defs><linearGradient id="logo" x2=".6" y2="1"><stop stop-color="var(--Glow)"/><stop offset="1" stop-color="var(--Accent)"/></linearGradient></defs><path d="M6 5V21a10 10 0 1 0 11-10" stroke="url(#logo)" stroke-width="10" stroke-linecap="round"/></svg>${esc(p.Brand)}<sup>®</sup></strong>
+ <header><strong><img class="default-logo" src="/header-logo.webp" alt="">${esc(p.Brand)}<sup>®</sup></strong>
  <button id="share" class="glass" aria-label="Share profile">${icon("Share2")}</button>
  <button id="more" class="glass" aria-label="More options">${icon("Ellipsis")}</button></header>
  <article id="personal">
