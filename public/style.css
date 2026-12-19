@@ -1508,3 +1508,87 @@ html.app {
     opacity: 0.75;
   }
 }
+
+.story-banner {
+  width: 100%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1.84;
+  min-height: 230px;
+  margin-bottom: clamp(18px, 3cqw, 28px);
+  border-radius: clamp(17px, 4cqw, 34px);
+  background: #16437a;
+}
+.story-banner-sky {
+  position: absolute;
+  inset: -14px;
+  background:
+    radial-gradient(ellipse at 25% 60%, #c5e8ff 0%, transparent 55%),
+    radial-gradient(ellipse at 72% 15%, #51bee8 0%, transparent 60%),
+    linear-gradient(120deg, #306b9e, #1872ad 55%, #102751);
+  transform: translate(
+    calc(var(--banner-x, 0) * -7px),
+    calc(var(--banner-y, 0) * -6px)
+  );
+}
+.story-banner-name {
+  position: absolute;
+  inset: 6% 0 auto;
+  text-align: center;
+  color: white;
+  font-size: clamp(64px, 20cqw, 168px);
+  font-weight: 1000;
+  line-height: 0.95;
+  letter-spacing: -0.07em;
+  text-shadow: 0 3px 15px #12375336;
+  transform: translate(
+      calc(var(--banner-x, 0) * -12px),
+      calc(var(--banner-y, 0) * -7px)
+    )
+    scaleX(0.88);
+}
+.story-banner-portrait {
+  position: absolute;
+  inset: auto 0 -24% 0;
+  margin: auto;
+  height: 106%;
+  width: min(92%, 510px);
+  object-fit: contain;
+  object-position: bottom center;
+  transform: translate(
+    calc(var(--banner-x, 0) * 14px),
+    calc(var(--banner-y, 0) * 10px)
+  );
+}
+.story-banner-blur {
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, #081c41a6);
+  backdrop-filter: blur(9px);
+  mask-image: linear-gradient(transparent, black);
+  pointer-events: none;
+}
+.story-motion:not([hidden]) {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 8px 13px;
+  border: 1px solid #ffffff70;
+  border-radius: 24px;
+  background: #101e49ce;
+  color: white;
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-banner-sky,
+  .story-banner-portrait {
+    transform: none;
+  }
+  .story-banner-name {
+    transform: scaleX(0.88);
+  }
+  .story-motion {
+    display: none;
+  }
+}

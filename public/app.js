@@ -141,7 +141,15 @@ function render(data) {
  <h1>${esc(p.Name)} ${verified}</h1>
  <div class="tag">${esc(p.Tagline)}</div><p>${esc(p.Bio)}</p>
  </div>
- <div class="panel liquid-glass story-card"><h2>${esc(p["Story button"])}</h2><p>${esc(p.Story)}</p></div>
+ <div class="panel liquid-glass story-card">
+ <div class="story-banner">
+   <div class="story-banner-sky" aria-hidden="true"></div>
+   <div class="story-banner-name">SURESH</div>
+   <img class="story-banner-portrait" src="/story-portrait.webp" alt="">
+   <div class="story-banner-blur" aria-hidden="true"></div>
+   <button type="button" class="story-motion" aria-pressed="false" hidden>Enable tilt</button>
+ </div>
+ <h2>${esc(p["Story button"])}</h2><p>${esc(p.Story)}</p></div>
  ${data.Charts ? profileCharts(data.Charts) : ""}
  <div class="panel liquid-glass">${music}</div>
  </article>
@@ -215,6 +223,7 @@ function render(data) {
   showPage(false);
   observeProfileCharts(main);
   enableStoryGlass(main.querySelector(".story-card"));
+  enableStoryBanner(main.querySelector(".story-banner"));
   const on = (selector, fn) => (main.querySelector(selector).onclick = fn);
   on("#share", async () => {
     const url = location.origin + location.pathname;
@@ -332,3 +341,77 @@ function enableStoryGlass(card) {
     for (const property of properties) card.style.removeProperty(property);
   });
 }
+
+let storyMotionEnabled = false;
+let storyMotionOrigin;
+
+function setStoryBannerPosition(banner, x, y) {
+  banner.style.setProperty("--banner-x", Math.max(-1, Math.min(1, x)));
+  banner.style.setProperty("--banner-y", Math.max(-1, Math.min(1, y)));
+}
+
+function enableStoryBanner(banner) {
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  banner.addEventListener("pointermove", (event) => {
+    if (!motion.matches || event.pointerType !== "mouse") return;
+    const { left, top, width, height } = banner.getBoundingClientRect();
+    setStoryBannerPosition(
+      banner,
+      (2 * (event.clientX - left)) / width - 1,
+      (2 * (event.clientY - top)) / height - 1,
+    );
+  });
+  banner.addEventListener("pointerleave", () =>
+    setStoryBannerPosition(banner, 0, 0),
+  );
+
+  const button = banner.querySelector(".story-motion");
+  if (
+    !window.DeviceOrientationEvent ||
+    !matchMedia("(pointer: coarse)").matches ||
+    !motion.matches
+  )
+    return;
+  button.hidden = false;
+  const updateButton = () => {
+    button.setAttribute("aria-pressed", String(storyMotionEnabled));
+    button.textContent = storyMotionEnabled ? "Disable tilt" : "Enable tilt";
+  };
+  updateButton();
+  button.addEventListener("click", async () => {
+    if (
+      !storyMotionEnabled &&
+      typeof DeviceOrientationEvent.requestPermission === "function"
+    ) {
+      try {
+        if ((await DeviceOrientationEvent.requestPermission()) !== "granted")
+          return;
+      } catch {
+        return;
+      }
+    }
+    storyMotionEnabled = !storyMotionEnabled;
+    storyMotionOrigin = undefined;
+    setStoryBannerPosition(banner, 0, 0);
+    updateButton();
+  });
+}
+
+window.addEventListener("deviceorientation", ({ beta, gamma }) => {
+  if (
+    !storyMotionEnabled ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return;
+  const banner = main.querySelector("#personal:not([hidden]) .story-banner");
+  if (!banner || !Number.isFinite(beta) || !Number.isFinite(gamma)) return;
+  storyMotionOrigin ??= { beta, gamma };
+  const pitch = (beta - storyMotionOrigin.beta) / 24;
+  const roll = (gamma - storyMotionOrigin.gamma) / 24;
+  const landscape = matchMedia("(orientation: landscape)").matches;
+  setStoryBannerPosition(
+    banner,
+    landscape ? pitch : roll,
+    landscape ? -roll : pitch,
+  );
+});
