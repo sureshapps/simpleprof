@@ -114,7 +114,6 @@ sup {
   background: linear-gradient(120deg, #ffffff36, #9071ff33);
   backdrop-filter: blur(18px);
 }
-#menu,
 i,
 .close {
   width: 46px;
@@ -243,50 +242,61 @@ nav {
   grid-column: 3;
   grid-row: 1/3;
   flex-direction: column;
-  gap: 11px;
-  padding: 14px 0;
-  border-radius: 60px !important;
+  padding: 8px 0;
+  border-radius: 100px;
+  border: 1px solid #dbedff80;
+  border-top-color: #f4fbffdf;
+  background:
+    radial-gradient(ellipse 100% 27% at 12% 0%, #def7ff59, transparent),
+    radial-gradient(ellipse 110% 30% at 90% 100%, #94c7ff45, transparent),
+    linear-gradient(110deg, #9dbde352, #55708b42 48%, #b0c8ed47), #162a4566;
+  -webkit-backdrop-filter: blur(18px) saturate(45%);
+  backdrop-filter: blur(18px) saturate(45%);
   box-shadow:
-    inset 0 0 16px var(--Accent),
-    0 -2px 9px #6ae1ff,
-    0 3px 10px var(--Glow) !important;
+    inset 2px 1px 4px #e1f5ff59,
+    inset -2px -1px 6px #b5d9ff52,
+    0 8px 24px #0a1a3738;
 }
 nav:empty {
   visibility: hidden;
 }
+/* Keep the entire row tappable around each glass tile. */
 nav a {
-  width: 40px;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1.3;
+  border-radius: 18px;
+}
+nav a::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  height: 82%;
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: black;
-  box-shadow: 0 3px 8px #18072a66;
+  border-radius: 34%;
+  border: 1px solid #d4edff4f;
+  border-top-color: #f3faff99;
+  background: linear-gradient(145deg, #d6efff40, transparent 56%), #172f51a3;
+  box-shadow:
+    inset 0 1px 4px #d0eeff30,
+    0 3px 7px #101d3d29;
 }
 nav img {
-  width: 60%;
+  width: 36%;
+  filter: brightness(0) invert(1);
 }
-.Instagram {
-  background: radial-gradient(
-    circle at 20% 105%,
-    #ffd66e 13%,
-    #ff284b 47%,
-    #be12ce 70%,
-    #5542ff
-  );
-  border-radius: 28%;
+nav .YouTube img,
+nav .Spotify img,
+nav .Pinterest img {
+  width: 41%;
 }
-.TikTok img {
-  filter: drop-shadow(-1px -1px cyan) drop-shadow(1px 1px red);
+nav a:is(:hover, :focus-visible)::before {
+  background: linear-gradient(145deg, #7699bf, #304f73);
+  border-color: #e0f7ff;
 }
-.YouTube,
-.Pinterest {
-  background: #f51024;
-}
-.Spotify {
-  background: #20dc70;
-}
-.Spotify img,
-.Pinterest img {
-  width: 80%;
+nav a:focus-visible {
+  outline: 2px solid white;
 }
 .grid {
   display: grid;
@@ -505,9 +515,6 @@ section button {
   strong {
     font-size: 1.65em;
   }
-  #menu {
-    width: 3.4em;
-  }
   .hero {
     display: block;
     position: relative;
@@ -531,11 +538,10 @@ section button {
     top: 3%;
     right: 1%;
     width: 14%;
-    padding: 4% 0;
-    gap: min(2.45vw, 14px);
+    padding: 1.5% 0;
   }
   nav a {
-    width: 59%;
+    aspect-ratio: 1.23;
   }
   .intro {
     width: 80%;

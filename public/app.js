@@ -46,14 +46,14 @@ function render(data) {
       ? `<a class="${cls}" href="${esc(item.URL)}" target="_blank" rel="noopener">${content}</a>`
       : `<button class="${cls}" data-detail="${links.indexOf(item)}">${content}</button>`;
   main.innerHTML = `
-<header><strong><svg viewBox="0 0 32 36" fill="none"><path d="M6 5V21a10 10 0 1 0 11-10" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg>${esc(p.Brand)}<sup>®</sup></strong><button class="glass" id="menu" aria-label="More options">${icon("Ellipsis")}</button></header>
+<header><strong><svg viewBox="0 0 32 36" fill="none"><path d="M6 5V21a10 10 0 1 0 11-10" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg>${esc(p.Brand)}<sup>®</sup></strong></header>
 <div class="hero">
 <div class="portrait"><img alt="${esc(p.Name)}" src="${esc(p["Portrait image"])}"><svg class="rays" viewBox="0 0 60 60"><path d="M7 32L17 5 M20 41L44 16 M28 52L55 43" stroke="#ffdc53" stroke-width="6" stroke-linecap="round"/></svg>
 ${p.Badge ? `<div class="badge glass">${icon("Star")}${esc(p.Badge)}</div>` : ""}</div>
 <div class="intro"><h1>${esc(p.Name)} ${p.Verified ? icon("BadgeCheck") : ""}</h1>
 <div class="tag">${esc(p.Tagline)}</div><p>${esc(p.Bio)}</p></div>
 <div class="buttons"><a class="cta" href="${esc(p["Contact URL"])}">${icon("Mail")}${esc(p["Contact button"])}${icon("ArrowRight")}</a><button class="white" id="story">${icon("User")}${esc(p["Story button"])}</button></div>
-<nav class="glass">${Object.entries(data["Social links"])
+<nav aria-label="Social media">${Object.entries(data["Social links"])
     .filter(([, url]) => url)
     .map(
       ([name, url]) =>
@@ -89,19 +89,6 @@ ${action(m["Audio URL"] ? { URL: "" } : m, `<img src="${esc(m["Album image"])}" 
   main
     .querySelectorAll(".gallery button")
     .forEach((btn) => (btn.onclick = () => openBox(btn.innerHTML)));
-  on("#menu", () => {
-    openBox(
-      `<h2>${esc(p.Name)}</h2><button class="cta" id="copy">Copy profile link</button><a href="/admin">Edit profile</a>`,
-    );
-    document.querySelector("#copy").onclick = async (e) => {
-      try {
-        await navigator.clipboard.writeText(location.origin + "/");
-        e.target.textContent = "Link copied!";
-      } catch {
-        section.textContent = location.origin + "/";
-      }
-    };
-  });
   on("#subscribe", () => {
     openBox(
       `<h2>${esc(n.Title)}</h2><form><input type="email" required placeholder="Email address" aria-label="Email address"><button class="cta">${esc(n.Button)}</button><output></output></form>`,
