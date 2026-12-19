@@ -147,7 +147,6 @@ function render(data) {
    <div class="story-banner-name">SURESH</div>
    <img class="story-banner-portrait" src="/story-portrait.webp" alt="">
    <div class="story-banner-blur" aria-hidden="true"></div>
-   <button type="button" class="story-motion" aria-pressed="false" hidden>Enable tilt</button>
  </div>
  <h2>${esc(p["Story button"])}</h2><p>${esc(p.Story)}</p></div>
  ${data.Charts ? profileCharts(data.Charts) : ""}
@@ -342,7 +341,8 @@ function enableStoryGlass(card) {
   });
 }
 
-let storyMotionEnabled = false;
+const storyMotion = matchMedia("(prefers-reduced-motion: no-preference)");
+const storyTouch = matchMedia("(pointer: coarse)");
 let storyMotionOrigin;
 
 function setStoryBannerPosition(banner, x, y) {
@@ -364,45 +364,28 @@ function enableStoryBanner(banner) {
   banner.addEventListener("pointerleave", () =>
     setStoryBannerPosition(banner, 0, 0),
   );
-
-  const button = banner.querySelector(".story-motion");
-  if (
-    !window.DeviceOrientationEvent ||
-    !matchMedia("(pointer: coarse)").matches ||
-    !motion.matches
-  )
-    return;
-  button.hidden = false;
-  const updateButton = () => {
-    button.setAttribute("aria-pressed", String(storyMotionEnabled));
-    button.textContent = storyMotionEnabled ? "Disable tilt" : "Enable tilt";
-  };
-  updateButton();
-  button.addEventListener("click", async () => {
-    if (
-      !storyMotionEnabled &&
-      typeof DeviceOrientationEvent.requestPermission === "function"
-    ) {
-      try {
-        if ((await DeviceOrientationEvent.requestPermission()) !== "granted")
-          return;
-      } catch {
-        return;
-      }
-    }
-    storyMotionEnabled = !storyMotionEnabled;
-    storyMotionOrigin = undefined;
-    setStoryBannerPosition(banner, 0, 0);
-    updateButton();
-  });
 }
 
+screenView.addEventListener(
+  "scroll",
+  () => {
+    if (!storyTouch.matches || !storyMotion.matches || storyMotionOrigin)
+      return;
+    const banner = main.querySelector("#personal:not([hidden]) .story-banner");
+    if (!banner) return;
+    const { top, bottom, height } = banner.getBoundingClientRect();
+    const viewport = screenView.getBoundingClientRect();
+    if (bottom < viewport.top || top > viewport.bottom) return;
+    const progress =
+      (viewport.top + viewport.height / 2 - top - height / 2) /
+      (viewport.height / 2);
+    setStoryBannerPosition(banner, 0, progress);
+  },
+  { passive: true },
+);
+
 window.addEventListener("deviceorientation", ({ beta, gamma }) => {
-  if (
-    !storyMotionEnabled ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
-    return;
+  if (!storyTouch.matches || !storyMotion.matches) return;
   const banner = main.querySelector("#personal:not([hidden]) .story-banner");
   if (!banner || !Number.isFinite(beta) || !Number.isFinite(gamma)) return;
   storyMotionOrigin ??= { beta, gamma };
