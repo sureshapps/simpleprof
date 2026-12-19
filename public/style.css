@@ -806,20 +806,20 @@ section > button {
       top / 100% 2px no-repeat,
     linear-gradient(
       115deg,
-      #b8eaff50,
-      #ffffff70 23%,
+      #b8eaff18,
+      #ffffff28 23%,
       transparent 38%,
-      #ffdcf044 72%,
-      #cedcff55
+      #ffdcf014 72%,
+      #cedcff1a
     ),
-    color-mix(in srgb, var(--Background) 52%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  backdrop-filter: blur(14px) saturate(1.5);
-  backdrop-filter: blur(8px) url(#lg-filter) blur(5px) saturate(1.5);
+    color-mix(in srgb, var(--Background) 16%, transparent);
+  -webkit-backdrop-filter: blur(4px) saturate(1.25);
+  backdrop-filter: blur(4px) saturate(1.25);
+  backdrop-filter: blur(2px) url(#lg-filter) blur(3px) saturate(1.25);
   box-shadow:
-    inset 0 5px 10px #ffffff80,
+    inset 0 3px 7px #ffffff66,
     inset 0 -1px 1px #fffd,
-    inset 0 -5px 12px #789ee32b,
+    inset 0 -5px 12px #789ee31a,
     0 -5px 24px #394d931a;
 }
 .tabbar:not([hidden]) {
@@ -915,6 +915,9 @@ section > button {
   width: 43%;
   height: 43%;
   stroke-width: 2.2;
+}
+.tabbar a:not([aria-current]) .tab-icon {
+  background: radial-gradient(circle, #ffffffaa, transparent 70%);
 }
 .tabbar a:is(:hover, :focus-visible) .tab-icon {
   color: var(--Accent);
