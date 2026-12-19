@@ -137,7 +137,7 @@ function render(data) {
  <button id="more" class="glass" aria-label="More options">${icon("Ellipsis")}</button></header>
  <article id="personal">
  <div class="hero">
- <div class="portrait"><i></i><img src="${esc(portrait)}" alt="${esc(p.Name)}">${verified}</div>
+ <div class="portrait"><i></i><picture><img src="${esc(portrait)}" alt="${esc(p.Name)}"></picture>${verified}</div>
  <h1>${esc(p.Name)} ${verified}</h1>
  <div class="tag">${esc(p.Tagline)}</div><p>${esc(p.Bio)}</p>
  </div>

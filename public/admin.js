@@ -155,7 +155,8 @@ function field(panel, group, k, fields) {
   if (k === "Background image")
     input.placeholder = "HTTPS URL or upload. Clear for the blue background.";
   if (logo) {
-    input.placeholder = "Upload, paste an HTTPS URL or enter a local image path";
+    input.placeholder =
+      "Upload, paste an HTTPS URL or enter a local image path";
     img.alt = "Logo preview";
 
     const reset = document.createElement("button");
@@ -186,10 +187,10 @@ function field(panel, group, k, fields) {
     try {
       const bitmap = await createImageBitmap(file.files[0]);
       const canvas = document.createElement("canvas");
-      const scale = Math.min(
-        1,
-        (logo ? 512 : 1800) / Math.max(bitmap.width, bitmap.height),
-      );
+      const portrait = k === "Portrait image";
+      const png = logo || portrait;
+      const limit = logo ? 512 : portrait ? 800 : 1800;
+      const scale = Math.min(1, limit / Math.max(bitmap.width, bitmap.height));
       canvas.width = bitmap.width * scale;
       canvas.height = bitmap.height * scale;
       canvas
@@ -200,9 +201,9 @@ function field(panel, group, k, fields) {
       body.append(
         "image",
         await new Promise((resolve) =>
-          canvas.toBlob(resolve, logo ? "image/png" : "image/jpeg", 0.92),
+          canvas.toBlob(resolve, png ? "image/png" : "image/jpeg", 0.92),
         ),
-        logo ? "logo.png" : "photo.jpg",
+        png ? "image.png" : "photo.jpg",
       );
       const { path } = await (
         await api("image", { method: "POST", body })
