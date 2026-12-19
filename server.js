@@ -263,6 +263,8 @@ function valid(group, k, v, original) {
   if (typeof v !== "string" || v.length > 5000) return false;
   if (group === "Colors") return /^#[a-f0-9]{6}$/i.test(v);
   if (["Logo image", "Background image"].includes(k) && !v) return true;
+  if (k === "Logo image" && /^\/[\w-]+\.(?:png|webp|jpe?g)$/i.test(v))
+    return true;
   if (k.endsWith("image"))
     return (
       /^\/(images\/[a-f0-9]+\.(?:jpg|png)|\w+\.webp)$/.test(v) ||

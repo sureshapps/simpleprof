@@ -155,7 +155,7 @@ function field(panel, group, k, fields) {
   if (k === "Background image")
     input.placeholder = "HTTPS URL or upload. Clear for the blue background.";
   if (logo) {
-    input.placeholder = "Upload a logo or paste an HTTPS image URL";
+    input.placeholder = "Upload, paste an HTTPS URL or enter /gold-coin.png";
     img.alt = "Logo preview";
 
     const reset = document.createElement("button");
@@ -220,7 +220,8 @@ function field(panel, group, k, fields) {
 }
 function normalizeLink(k, input) {
   let value = input.value.trim();
-  if (k === "X" && /^@?[a-z0-9_]{1,15}$/i.test(value))
+  if (k === "Logo image" && logoPath(value) !== value) value = logoPath(value);
+  else if (k === "X" && /^@?[a-z0-9_]{1,15}$/i.test(value))
     value = "https://x.com/" + value.replace(/^@/, "");
   else if (k === "Contact URL" && /^[^\s@:]+@[^\s@]+\.[^\s@]+$/.test(value))
     value = "mailto:" + value;
