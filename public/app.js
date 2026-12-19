@@ -51,16 +51,22 @@ async function refresh() {
 dialog.addEventListener("close", () => section.replaceChildren());
 const pages = [
   ["personal", "Personal", "UserRound"],
-  ["profession", "Profession", "BriefcaseBusiness"],
-  ["social", "Connect", "UsersRound"],
-  ["journey", "Journey", "MapPinned"],
+  ["profession", "Work", "BriefcaseBusiness"],
+  ["reels", "Reels", "Clapperboard"],
+  ["social", "Social", "UsersRound"],
+  ["journey", "Places", "MapPinned"],
 ];
 const screenView = document.querySelector(".screen");
 function showPage(navigating) {
   if (!main.querySelector("article")) return;
   const [slug, label] =
     pages.find(([key]) => location.pathname === "/" + key) || pages[0];
+  const previousPage = main.dataset.page;
   main.dataset.page = slug;
+  if (slug === "reels")
+    loadReels(main.querySelector("#reels"), previousPage !== slug);
+  else if (previousPage === "reels")
+    stopReelPlayback(main.querySelector("#reels"));
   for (const page of main.querySelectorAll("article")) {
     page.hidden = page.id !== slug;
     if (page.hidden) page.querySelector("audio")?.pause();
@@ -169,6 +175,10 @@ function render(data) {
  <div class="page-title"><h1>Profession</h1></div>
  <div class="work liquid-glass"><img src="${esc(portrait)}" alt=""><div><h2>${esc(p.Name)} ${verified}</h2><p>${esc(p.Badge)}</p>${contact}</div></div>
  <div class="services">${[1, 3, 6, 4].map((id) => card(id)).join("")}</div>
+ </article>
+ <article id="reels">
+ <h1 class="sr-only">Reels</h1>
+ <div class="reels-feed" role="region" aria-label="Reels feed" tabindex="0"><p class="reel-status" role="status">Loading reels…</p></div>
  </article>
  <article id="social">
  <div class="page-title"><h1>Connect</h1></div>

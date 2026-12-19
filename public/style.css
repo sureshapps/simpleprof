@@ -845,148 +845,92 @@ section > button {
     inset 0 -5px 12px #789ee31a,
     0 -5px 24px #394d931a;
 }
-@property --tab-position {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: -1.5;
-}
-
 .tabbar:not([hidden]) {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 132px));
-  justify-content: center;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   position: fixed;
   z-index: 5;
-  inset: auto 0 0;
-  --tab-gutter: max(2vw, env(safe-area-inset-right), env(safe-area-inset-left));
-  padding: 0 var(--tab-gutter) env(safe-area-inset-bottom);
-  color: var(--Ink);
-  --disc: clamp(50px, 14vw, 58px);
-  --lift: calc(var(--disc) * -0.66);
-}
-.tabbar:has(a:nth-child(2)[aria-current]) {
-  --tab-position: -0.5;
-}
-.tabbar:has(a:nth-child(3)[aria-current]) {
-  --tab-position: 0.5;
-}
-.tabbar:has(a:nth-child(4)[aria-current]) {
-  --tab-position: 1.5;
-}
-
-@supports (clip-path: shape(from 0 0, line to 100% 0, close)) {
-  .tabbar:not([hidden]) {
-    --tab-column: min(calc((100% - 2 * var(--tab-gutter)) / 4), 132px);
-    --notch-center: calc(50% + var(--tab-position) * var(--tab-column));
-    --notch-half: calc(var(--disc) / 2 + 11px);
-    --notch-depth: calc(var(--disc) * 0.72);
-    --lift: calc(var(--disc) * -0.4);
-  }
-  .tabbar::before,
-  .tabbar::after {
-    clip-path: shape(
-      from 0 0,
-      line to calc(var(--notch-center) - var(--notch-half)) 0,
-      curve to var(--notch-center) var(--notch-depth) with
-        calc(var(--notch-center) - var(--notch-half) + 12px) 0 /
-        calc(var(--notch-center) - var(--notch-half) + 3px) var(--notch-depth),
-      curve to calc(var(--notch-center) + var(--notch-half)) 0 with
-        calc(var(--notch-center) + var(--notch-half) - 3px) var(--notch-depth) /
-        calc(var(--notch-center) + var(--notch-half) - 12px) 0,
-      line to 100% 0,
-      line to 100% 100%,
-      line to 0 100%,
-      close
-    );
-  }
-  .tabbar:not([hidden]) a[aria-current] .tab-label {
-    transform: translateY(calc(var(--disc) * 0.29));
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .tabbar {
-      transition: --tab-position 400ms cubic-bezier(0.22, 0.82, 0.25, 1);
-    }
-  }
-}
-
-/* Separate the refracting surface from the raised navigation controls. */
-.tabbar::before,
-.tabbar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+  inset: auto 0 max(10px, env(safe-area-inset-bottom));
+  margin-inline: auto;
+  width: min(calc(100% - 22px), 540px);
+  min-height: 68px;
+  padding: 7px 5px 13px;
+  isolation: isolate;
+  filter: drop-shadow(0 7px 16px #274b7c30);
 }
 .tabbar::before {
-  z-index: -2;
-  -webkit-backdrop-filter: blur(3px) saturate(1.35);
-  backdrop-filter: blur(3px) saturate(1.35);
-  backdrop-filter: blur(3px) url(#lg-filter) saturate(1.35);
-}
-.tabbar::after {
+  content: "";
+  position: absolute;
   z-index: -1;
-  background:
-    linear-gradient(110deg, #ffffff45, #ffffff12 40%, #b7d8ff26 75%, #ffffff38),
-    rgb(255 255 255 / 20%);
-  box-shadow:
-    inset 1px 2px 2px #ffffffbc,
-    inset -1px -1px 2px #ffffff80,
-    inset 0 -5px 10px #5386bd33,
-    0 -4px 18px #102b4e29;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .tabbar a:not([aria-current]):hover .tab-icon {
-    transform: scale(0.8);
-  }
+  inset: 0;
+  border-radius: 30px;
+  background: #ffffffed;
+  box-shadow: inset 0 1px 1px #fff;
+  pointer-events: none;
+  clip-path: shape(
+    from 0 0,
+    line to calc(50% - 43px) 0,
+    curve to 50% 36px with calc(50% - 29px) 0 / calc(50% - 29px) 36px,
+    curve to calc(50% + 43px) 0 with calc(50% + 29px) 36px / calc(50% + 29px) 0,
+    line to 100% 0,
+    line to 100% 100%,
+    line to 0 100%,
+    close
+  );
 }
 .tabbar a {
   position: relative;
-  height: calc(var(--disc) + 6px);
-  border-radius: 42px;
-  font-size: clamp(11px, 3vw, 13px);
-  font-weight: 750;
+  display: flex;
+  min-height: 46px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  color: #455365;
+  border-radius: 14px;
+  font-size: clamp(10px, 3vw, 14px);
+  font-weight: 700;
   -webkit-tap-highlight-color: transparent;
 }
-.tabbar a:hover {
-  transform: none;
-  filter: none;
+.tabbar a[aria-current] {
+  color: #0659d5;
 }
-.tabbar a::before {
-  content: "";
-  position: absolute;
-  bottom: 4px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--Ink) 22%, transparent);
-  transition:
-    background 0.3s,
-    box-shadow 0.3s;
-}
-.tabbar a[aria-current]::before {
-  background: var(--Accent);
-  box-shadow:
-    0 0 5px var(--Highlight),
-    0 0 12px var(--Highlight),
-    0 0 20px var(--Glow);
-}
-.tab-icon {
-  position: absolute;
-  width: var(--disc);
-  aspect-ratio: 1;
-  border-radius: 50%;
+.tabbar .tab-icon {
   display: grid;
   place-items: center;
-  transform: scale(0.72);
-  transition: transform 0.42s cubic-bezier(0.22, 0.82, 0.25, 1.2);
 }
-.tab-icon svg {
-  width: 48%;
-  height: 48%;
-  stroke-width: 2.2;
+.tabbar .tab-icon svg {
+  width: 22px;
+  height: 22px;
 }
-.tabbar a[aria-current] .tab-icon {
-  transform: translateY(var(--lift));
+.tabbar a[href="/reels"] {
+  justify-content: end;
+  color: #064eaa;
+}
+.tabbar a[href="/reels"] .tab-icon {
+  position: absolute;
+  top: -24px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: white;
+  background: linear-gradient(155deg, #1378fc, #0345d9);
+  box-shadow:
+    0 4px 12px #0659d541,
+    inset 0 1px 2px #ffffff70;
+}
+.tabbar a[href="/reels"][aria-current] .tab-icon {
+  box-shadow:
+    0 0 0 3px #8dbdff77,
+    0 4px 12px #0659d560;
+}
+.tabbar a[href="/reels"] .tab-label {
+  line-height: 1.15;
+}
+.profile main {
+  padding-bottom: calc(118px + env(safe-area-inset-bottom));
+}
+.screen {
+  scroll-padding-bottom: calc(118px + env(safe-area-inset-bottom));
 }
 
 /* Keep the glass face inside the rim, leaving photo and video content visible. */
@@ -1009,15 +953,7 @@ section > button {
   );
 }
 .profile
-  :is(
-    .cta,
-    button.glass,
-    a.glass,
-    .video i,
-    .close,
-    .photo-controls button,
-    .tab-icon
-  ),
+  :is(.cta, button.glass, a.glass, .video i, .close, .photo-controls button),
 img[src$="/header-logo.webp"] {
   color: white;
   border: 2px solid transparent;
@@ -1043,40 +979,12 @@ img[src$="/header-logo.webp"] {
     0 5px 10px #16498838;
   text-shadow: 0 1px 2px #002d8477;
 }
-.profile
-  :is(.cta, button.glass, a.glass, .video i, .photo-controls, .tab-icon)
-  svg {
+.profile :is(.cta, button.glass, a.glass, .video i, .photo-controls) svg {
   filter: drop-shadow(0 1px 1px #002d8466);
 }
 .profile :is(.gallery button, .video, .feature) {
   border-color: transparent;
   background: var(--rim) border-box;
-}
-.tab-label {
-  position: absolute;
-  padding: 0.18em 0.65em;
-  border-radius: 20px;
-  background: var(--Card);
-  box-shadow:
-    inset 0 -2px 3px var(--shade),
-    0 2px 5px var(--shade);
-  opacity: 0;
-  transform: translateY(22px);
-  transition:
-    opacity 0.15s,
-    transform 0.2s;
-}
-.tabbar a[aria-current] .tab-label {
-  opacity: 1;
-  transform: translateY(5px);
-  transition-delay: 0.15s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tabbar a,
-  .tabbar a::before,
-  .tabbar span {
-    transition: none !important;
-  }
 }
 .photo-controls {
   display: flex;
@@ -1614,49 +1522,6 @@ html.app {
   }
 }
 
-.profile .tabbar .tab-icon {
-  color: #f6fcff;
-  border: 2px solid transparent;
-  background:
-    radial-gradient(ellipse at 52% 100%, #d6e8ed9c, transparent 62%) padding-box,
-    radial-gradient(
-        ellipse at 44% -30%,
-        transparent 52%,
-        #c7473a48 56%,
-        #deac4b58 59%,
-        #3bb6c272 62%,
-        #555ec55e 65%,
-        transparent 69%
-      )
-      padding-box,
-    var(--blue) padding-box,
-    conic-gradient(
-        from -45deg,
-        #f9fdff,
-        #7296bc 15%,
-        #fff 29%,
-        #ffd488 34%,
-        #d78d79 36%,
-        #fff 40%,
-        #c0dbec 48%,
-        #84e6e6 53%,
-        #f8fcff 63%,
-        #e6a95e 71%,
-        #a9c2d4 77%,
-        #fff 88%,
-        #f9fdff
-      )
-      border-box;
-  box-shadow:
-    inset 0 0 0 1px #ffffff76,
-    inset 0 -3px 6px #e0edf946,
-    0 1px 1px #20304480,
-    0 4px 8px #263d5a66;
-}
-.profile .tabbar .tab-icon svg {
-  filter: drop-shadow(0 1px 1px #101c2b9c);
-}
-
 .profile main[data-page="personal"] {
   --cover-height: clamp(190px, 58cqw, 440px);
   --profile-photo-size: clamp(112px, 36cqw, 248px);
@@ -1835,5 +1700,122 @@ html.app {
 @media (prefers-reduced-motion: reduce) {
   .story-banner-heading {
     transform: none;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.profile main[data-page="reels"] {
+  padding-bottom: 0;
+}
+main[data-page="reels"] header {
+  visibility: hidden;
+}
+.reels-feed {
+  position: relative;
+  height: calc(
+    100dvh - 102px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+.reel-slide {
+  box-sizing: border-box;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 10px 6px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  max-width: 460px;
+  margin-inline: auto;
+}
+.reel-player {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border-radius: 23px;
+  background: radial-gradient(at 30% 20%, #234881, #0a1429 70%);
+}
+.reel-poster,
+.reel-player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.reel-poster {
+  object-fit: contain;
+  opacity: 0.72;
+}
+.reel-play,
+.reel-status {
+  position: relative;
+  margin: auto;
+  padding: 12px 18px;
+  border-radius: 30px;
+  background: #fff;
+  color: #123059;
+  font-weight: 750;
+}
+.reel-status {
+  margin-block: 40px;
+  text-align: center;
+}
+.reel-actions {
+  display: grid;
+  grid-template-columns: 1fr 44px 44px;
+  gap: 6px;
+  min-height: 42px;
+  font-size: 13px;
+  font-weight: 750;
+}
+.reel-actions > * {
+  border-radius: 18px;
+  background: #fff;
+  color: #123059;
+}
+.reel-actions button:disabled {
+  opacity: 0.4;
+}
+.reel-add {
+  padding: 0;
+  margin: 12px 0;
+}
+.reels-admin-list {
+  padding: 0;
+  list-style: none;
+}
+.reels-admin-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 8px;
+}
+.reels-admin-list a {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.reels-admin-list button {
+  padding: 8px;
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabbar a {
+    transition: none;
   }
 }

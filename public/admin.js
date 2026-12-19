@@ -90,6 +90,7 @@ form.onsubmit = async (e) => {
       }
       $("#fields").append(panel);
     }
+    $("#fields").prepend(reelsEditor());
     form.reset();
     form.hidden = true;
     $("#editor").hidden = false;
@@ -298,3 +299,87 @@ $("#save").onclick = async () => {
     $("#save").disabled = false;
   }
 };
+
+function reelsEditor() {
+  const panel = document.createElement("details");
+  panel.className = "glass";
+  panel.innerHTML = `<summary>Reels</summary>
+    <p>Add YouTube, Instagram or TikTok video links. New videos appear first.</p>
+    <form class="reel-add">
+      <label>Video link<input type="url" required placeholder="https://…" /></label>
+      <button class="cta" type="submit">Add video</button>
+    </form>
+    <p class="reels-message" role="status"></p>
+    <ul class="reels-admin-list"></ul>`;
+  const addForm = panel.querySelector("form");
+  const input = panel.querySelector("input");
+  const add = panel.querySelector("button");
+  const list = panel.querySelector("ul");
+  const message = panel.querySelector(".reels-message");
+
+  async function updateList() {
+    const reels = await (await api("reels")).json();
+    list.replaceChildren();
+    if (!reels.length) {
+      const item = document.createElement("li");
+      item.textContent = "No videos added.";
+      list.append(item);
+    }
+    for (const reel of reels) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = reel.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = reel.provider + " · " + reel.url;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Remove";
+      remove.setAttribute(
+        "aria-label",
+        "Remove " + reel.provider + " video " + reel.reelId,
+      );
+      remove.onclick = async () => {
+        remove.disabled = true;
+        try {
+          await api("reels/" + reel.reelId, { method: "DELETE" });
+          item.remove();
+          message.textContent = "Video removed.";
+          if (!list.children.length) await updateList();
+        } catch (error) {
+          message.textContent = error.message;
+        } finally {
+          remove.disabled = false;
+        }
+      };
+      item.append(link, remove);
+      list.append(item);
+    }
+  }
+  addForm.onsubmit = async (event) => {
+    event.preventDefault();
+    add.disabled = true;
+    try {
+      await api("reels", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: input.value }),
+      });
+      input.value = "";
+      await updateList();
+      message.textContent = "Video saved.";
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      add.disabled = false;
+      input.focus();
+    }
+  };
+  panel.addEventListener("toggle", () => {
+    if (panel.open)
+      updateList().catch((error) => {
+        message.textContent = error.message;
+      });
+  });
+  return panel;
+}

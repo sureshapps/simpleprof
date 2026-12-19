@@ -1,3 +1,4 @@
+import { parseReelLink } from "./reels.js";
 import express from "express";
 import multer from "multer";
 import fs from "node:fs";
@@ -93,6 +94,7 @@ async function query(sql, ...args) {
       [
         "CREATE TABLE IF NOT EXISTS profile(id INTEGER PRIMARY KEY,content TEXT)",
         "CREATE TABLE IF NOT EXISTS subscribers(email TEXT PRIMARY KEY)",
+        "CREATE TABLE IF NOT EXISTS reels(id INTEGER PRIMARY KEY AUTOINCREMENT, url TEXT NOT NULL UNIQUE)",
         "CREATE TABLE IF NOT EXISTS images(path TEXT PRIMARY KEY,photo BLOB)",
       ],
       "write",
@@ -115,7 +117,7 @@ app.use((req, res, next) => {
   res.set("X-Content-Type-Options", "nosniff");
   res.set(
     "Content-Security-Policy",
-    "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; media-src https: 'self'; object-src 'none'; base-uri 'none'",
+    "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; media-src https: 'self'; frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.tiktok.com; object-src 'none'; base-uri 'none'",
   );
   next();
 });
@@ -124,8 +126,9 @@ app.use("/api", (req, res, next) => {
   next();
 });
 app.use(express.json(), express.static("public"));
-app.get(["/personal", "/profession", "/social", "/journey"], (req, res) =>
-  res.sendFile("public/index.html", { root: "." }),
+app.get(
+  ["/personal", "/profession", "/social", "/journey", "/reels"],
+  (req, res) => res.sendFile("public/index.html", { root: "." }),
 );
 app.get("/admin", (req, res) => res.redirect("/admin.html"));
 if (local) app.use("/images", express.static("data/images"));
@@ -335,6 +338,33 @@ app.post(
     res.json({ path });
   },
 );
+app.get("/api/reels", async (req, res) => {
+  const rows = await query(
+    "SELECT id AS reelId, url FROM reels ORDER BY id DESC",
+  );
+  res.json(
+    rows
+      .map(({ reelId, url }) => ({ reelId, ...parseReelLink(url) }))
+      .filter((reel) => reel.provider),
+  );
+});
+app.post("/api/reels", admin, async (req, res) => {
+  const reel = parseReelLink(req.body?.url);
+  if (!reel)
+    return res
+      .status(400)
+      .json({
+        message: "Enter a valid HTTPS YouTube, Instagram or TikTok video link.",
+      });
+  await query("INSERT OR IGNORE INTO reels(url) VALUES(?)", reel.url);
+  res.sendStatus(204);
+});
+app.delete("/api/reels/:id", admin, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) return res.sendStatus(400);
+  await query("DELETE FROM reels WHERE id=?", id);
+  res.sendStatus(204);
+});
 app.post("/api/subscribe", async (req, res) => {
   const email = req.body?.email;
   if (
