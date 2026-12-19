@@ -214,6 +214,7 @@ function render(data) {
   };
   showPage(false);
   observeProfileCharts(main);
+  enableStoryGlass(main.querySelector(".story-card"));
   const on = (selector, fn) => (main.querySelector(selector).onclick = fn);
   on("#share", async () => {
     const url = location.origin + location.pathname;
@@ -311,3 +312,23 @@ refresh();
 setInterval(() => {
   if (!document.hidden && !dialog.open) refresh();
 }, 30000);
+
+function enableStoryGlass(card) {
+  const motion = matchMedia(
+    "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+  );
+  const properties = ["--shine-x", "--shine-y", "--tilt-x", "--tilt-y"];
+  card.addEventListener("pointermove", (event) => {
+    if (!motion.matches || event.pointerType !== "mouse") return;
+    const { left, top, width, height } = card.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (event.clientX - left) / width));
+    const y = Math.max(0, Math.min(1, (event.clientY - top) / height));
+    card.style.setProperty("--shine-x", x * 100 + "%");
+    card.style.setProperty("--shine-y", y * 100 + "%");
+    card.style.setProperty("--tilt-x", (y - 0.5) * -8 + "deg");
+    card.style.setProperty("--tilt-y", (x - 0.5) * 8 + "deg");
+  });
+  card.addEventListener("pointerleave", () => {
+    for (const property of properties) card.style.removeProperty(property);
+  });
+}
