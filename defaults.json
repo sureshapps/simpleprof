@@ -5,22 +5,22 @@
     "Verified": true,
     "Portrait image": "/portrait.webp",
     "Badge": "Digital Creator",
-    "Tagline": "Travel  •  Lifestyle  •  Content Creator",
-    "Bio": "Sharing places, outfits and daily moments that make life more beautiful. ✨",
+    "Tagline": "Fashion • Travel • Lifestyle",
+    "Bio": "Sharing places, outfits and daily moments that make life more beautiful.",
     "Contact button": "Work With Me",
     "Contact URL": "mailto:hello@example.com",
     "Story button": "My Story",
     "Story": "Hi, I’m Sofia! I started documenting my travels to remember the little things — a quiet café, the color of the sea, a favorite outfit. Now I share those moments here along with my guides and editing tips."
   },
   "Colors": {
-    "Background": "#100e32",
-    "Wave": "#6241db",
-    "Glow": "#d54cff",
-    "Accent": "#823afa",
-    "Highlight": "#f044e0",
-    "Text": "#ffffff",
-    "Card": "#f3efff",
-    "Ink": "#191533"
+    "Background": "#f5ebe1",
+    "Wave": "#eee0d0",
+    "Glow": "#ffc29e",
+    "Accent": "#003626",
+    "Highlight": "#f46e48",
+    "Text": "#10271f",
+    "Card": "#fff7ee",
+    "Ink": "#172620"
   },
   "Social links": {
     "Instagram": "https://instagram.com/",
@@ -73,7 +73,7 @@
     "Button": "Subscribe"
   },
   "Gallery": {
-    "First image": "/portrait.webp",
+    "First image": "/fashion.webp",
     "Second image": "/greece.webp",
     "Third image": "/coffee.webp",
     "Fourth image": "/palms.webp"

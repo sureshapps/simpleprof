@@ -46,10 +46,10 @@ function render(data) {
       ? `<a class="${cls}" href="${esc(item.URL)}" target="_blank" rel="noopener">${content}</a>`
       : `<button class="${cls}" data-detail="${links.indexOf(item)}">${content}</button>`;
   main.innerHTML = `
-<header><strong><svg viewBox="0 0 32 36" fill="none"><path d="M6 5V21a10 10 0 1 0 11-10" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg>${esc(p.Brand)}<sup>®</sup></strong></header>
+<header><strong><svg viewBox="0 0 32 32" fill="currentColor"><path d="M28 2C9 0-1 9 3 24c2 7 12 8 20 4 8-4 8-14 6-21-9 2-5 18-20 16C9 9 20 13 28 2Z"/></svg>${esc(p.Brand)}</strong></header>
 <div class="hero">
-<div class="portrait"><img alt="${esc(p.Name)}" src="${esc(p["Portrait image"])}"><svg class="rays" viewBox="0 0 60 60"><path d="M7 32L17 5 M20 41L44 16 M28 52L55 43" stroke="#ffdc53" stroke-width="6" stroke-linecap="round"/></svg>
-${p.Badge ? `<div class="badge glass">${icon("Star")}${esc(p.Badge)}</div>` : ""}</div>
+<div class="portrait${p["Portrait image"] === "/portrait.webp" ? "" : " custom"}"><img alt="${esc(p.Name)}" src="${esc(p["Portrait image"])}">
+${p.Badge ? `<div class="badge glass">${esc(p.Badge)}${icon("Sparkle")}</div>` : ""}</div>
 <div class="intro"><h1>${esc(p.Name)} ${p.Verified ? icon("BadgeCheck") : ""}</h1>
 <div class="tag">${esc(p.Tagline)}</div><p>${esc(p.Bio)}</p></div>
 <div class="buttons"><a class="cta" href="${esc(p["Contact URL"])}">${icon("Mail")}${esc(p["Contact button"])}${icon("ArrowRight")}</a><button class="white" id="story">${icon("User")}${esc(p["Story button"])}</button></div>
@@ -62,10 +62,10 @@ ${p.Badge ? `<div class="badge glass">${icon("Star")}${esc(p.Badge)}</div>` : ""
     .join("")}</nav>
 </div>
 <div class="grid">
-${action(f, `<img src="${esc(f["Cover image"])}" alt=""><small>${icon("MapPin")}${esc(f.Label)}</small><b>${esc(f.Title)}</b><span>${esc(f.Subtitle)}</span><i>${icon("Play")}</i>`, "feature")}
+${action(f, `<img src="${esc(f["Cover image"])}" alt=""><small>${icon("Sparkle")}${esc(f.Label)}</small><b>${esc(f.Title)}</b><span>${esc(f.Subtitle)}</span><i>${icon("ArrowRight")}</i>`, "feature")}
 ${links.map((l) => action(l, `${icon(l.Icon)}<span><b>${esc(l.Title)}</b>${esc(l.Subtitle)}</span>${icon("ChevronRight")}`, "white link")).join("")}
 </div>
-${action(m["Audio URL"] ? { URL: "" } : m, `<img src="${esc(m["Album image"])}" alt=""><span>${esc(m.Label)}<b>${esc(m.Title)}</b>${esc(m.Artist)}</span><div class="bars">${Array.from({ length: 48 }, (_, i) => `<em style="height:${12 + Math.abs(Math.sin(i * 0.39)) * 75 * (1 - i / 60)}%"></em>`).join("")}</div><i class="white">${icon("Play")}</i>`, "music glass")}
+${action(m["Audio URL"] ? { URL: "" } : m, `<img src="${esc(m["Album image"])}" alt=""><span>${esc(m.Label)}<b>${esc(m.Title)}</b>${esc(m.Artist)}</span><div class="bars">${Array.from({ length: 28 }, (_, i) => `<em style="height:${12 + Math.abs(Math.sin(i * 0.39)) * 75 * (1 - i / 60)}%"></em>`).join("")}</div><i>${icon(m["Audio URL"] ? "Play" : "ChevronRight")}</i>`, "music glass")}
 <div class="news white"><i class="cta">${icon("Mail")}</i><span><b>${esc(n.Title)}</b>${esc(n.Subtitle)}</span><button class="cta" id="subscribe">${esc(n.Button)} ${icon("ArrowRight")}</button></div>
 <div class="gallery">${Object.values(g)
     .map(

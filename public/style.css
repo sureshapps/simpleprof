@@ -1,48 +1,59 @@
 @font-face {
   font-family: DM;
   src: url(/font.woff2);
+  font-display: swap;
+}
+@font-face {
+  font-family: Display;
+  src: url(/serif.woff2);
+  font-display: swap;
+}
+:root {
+  --Background: #f5ebe1;
+  --Wave: #eee0d0;
+  --Glow: #ffc29e;
+  --Accent: #003626;
+  --Highlight: #f46e48;
+  --Text: #10271f;
+  --Card: #fff7ee;
+  --Ink: #172620;
+  --shadow:
+    0 7px 17px #5a331720, 0 2px 4px #4c270e12, inset 0 1px 2px #ffffffcc;
+  --dark: color-mix(in srgb, var(--Accent), #0e1511 66%);
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  --base: var(--Background, #100e32);
-  background:
-    radial-gradient(
-      ellipse 65% 500px at 8% 0%,
-      var(--Wave, #6241db),
-      transparent
-    ),
-    radial-gradient(
-      ellipse at bottom right,
-      color-mix(in srgb, var(--Wave, #6241db) 60%, transparent),
-      transparent 65%
-    ),
-    radial-gradient(
-      ellipse at bottom left,
-      color-mix(in srgb, var(--Glow, #d54cff) 50%, transparent),
-      transparent 55%
-    ),
-    var(--base);
   min-height: 100vh;
-  color: var(--Text, white);
+  overflow-wrap: anywhere;
+  color: var(--Text);
   font:
     16px DM,
     sans-serif;
-  overflow-wrap: anywhere;
+  background: linear-gradient(var(--Background), var(--Wave));
+  isolation: isolate;
+  position: relative;
 }
-.waves {
+body::before {
+  content: "";
   position: absolute;
-  top: 0;
-  width: 100%;
-  height: 650px;
+  inset: 0 0 auto;
+  height: clamp(800px, 74vw, 1180px);
+  pointer-events: none;
   z-index: -1;
+  background: url(/scenery.webp) center top/100% 100% no-repeat;
+  filter: saturate(0.7);
+  mask-image:
+    linear-gradient(black 72%, transparent),
+    linear-gradient(90deg, black, #0003 24%, #0002 72%, black);
+  mask-composite: intersect;
 }
 main {
-  width: min(92%, 920px);
+  width: min(90%, 960px);
   margin: auto;
-  padding: 26px 0 50px;
+  padding: 30px 0 52px;
 }
 button,
 a,
@@ -72,13 +83,13 @@ a:hover {
   transform: translateY(-2px);
   filter: brightness(1.08);
 }
-svg:not(.waves) {
+svg {
   width: 1.45em;
   height: 1.45em;
   flex: none;
 }
 header,
-header strong,
+strong,
 .badge,
 nav,
 .news {
@@ -89,63 +100,21 @@ header {
   justify-content: space-between;
 }
 strong {
-  font-size: 25px;
-  letter-spacing: -1px;
+  font-size: 24px;
+  letter-spacing: -0.05em;
+  gap: 0.24em;
 }
 strong svg {
-  margin-right: 6px;
-}
-sup {
-  font-size: 10px;
-  align-self: flex-start;
-  margin-top: 5px;
-}
-.glass,
-.cta,
-.white,
-.feature {
-  border: 1px solid #ffffff82;
-  box-shadow:
-    inset 0 1px 7px #fff6,
-    0 8px 20px #12062e47;
-  border-radius: 24px;
-}
-.glass {
-  background: linear-gradient(120deg, #ffffff36, #9071ff33);
-  backdrop-filter: blur(18px);
-}
-i,
-.close {
-  width: 46px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--Accent);
 }
 .hero {
   display: grid;
-  grid-template-columns: 36% 1fr 66px;
+  grid-template-columns: 39% 1fr 68px;
+  column-gap: 3.6%;
   align-items: center;
-  column-gap: 4%;
-  margin: 24px 0 36px;
-}
-.portrait {
-  grid-row: 1/3;
-  position: relative;
-  width: 89%;
-  justify-self: end;
-  border-radius: 50%;
-  padding: 5px;
-  background: conic-gradient(
-    white,
-    var(--Highlight),
-    #ffd8ff,
-    #59eaff,
-    white 82%
-  );
-  box-shadow:
-    0 0 24px var(--Glow),
-    -8px 12px 30px #437fff85;
+  margin: -8px 0 26px;
 }
 img {
   display: block;
@@ -153,136 +122,146 @@ img {
   width: 100%;
   aspect-ratio: 1;
 }
-.portrait img {
-  border-radius: 50%;
+.portrait {
+  position: relative;
+  grid-row: 1/3;
 }
-svg.rays {
-  position: absolute;
-  right: -8%;
-  top: -4%;
-  width: 20%;
-  height: auto;
+.portrait img {
+  filter: drop-shadow(4px 10px 9px #572b1526);
+}
+.custom {
+  padding: 7%;
+}
+.custom img {
+  border-radius: 36% 64% 38% 62% / 36% 39% 61% 64%;
+  border: 5px solid #fffb;
+  box-shadow:
+    7px -4px 0 var(--Glow),
+    -6px 6px 0 var(--Accent);
+}
+.badge,
+.white,
+.glass,
+.cta,
+.feature {
+  box-shadow: var(--shadow);
+  border: 1px solid #fff9;
+  border-radius: 24px;
+}
+.glass,
+.white {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--Card) 95%, transparent),
+    color-mix(in srgb, var(--Card) 72%, var(--Wave))
+  );
+  color: var(--Ink);
 }
 .badge {
   position: absolute;
-  left: -18%;
-  bottom: 12%;
-  font-weight: 700;
-  line-height: 1.15;
-  gap: 10px;
-  padding: 12px 18px;
-  width: 145px;
-  border-radius: 50px;
-  background: linear-gradient(115deg, #ef9fff99, #483499b8);
-  box-shadow:
-    inset 0 0 12px #fff9,
-    0 3px 15px #25003352;
+  left: 2%;
+  bottom: 24%;
+  width: 8.25em;
+  font-size: 1.02em;
+  line-height: 1.16;
+  gap: 0.5em;
+  font-weight: 650;
+  padding: 0.68em 0.9em;
+  border-radius: 1.05em;
+  background: color-mix(in srgb, var(--Card) 72%, transparent);
+  backdrop-filter: blur(12px);
 }
 .badge svg {
-  fill: #fff38a;
-  color: #fff38a;
-  filter: drop-shadow(0 0 6px orange);
+  width: 1.28em;
 }
 .intro {
   align-self: end;
 }
 h1 {
-  font-size: clamp(40px, 5vw, 66px);
-  letter-spacing: -0.055em;
-  line-height: 1.06;
-  margin: 0 0 10px;
+  font:
+    400 clamp(44px, 5.3vw, 72px)/1.05 Display,
+    Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  margin: 0 0 0.09em;
 }
 h1 svg {
-  font-size: 0.42em;
-  fill: #179fff;
+  fill: var(--Highlight);
+  color: white;
+  font-size: 0.37em;
   vertical-align: middle;
-  stroke: white;
+  stroke-width: 1.6;
 }
 .tag {
-  font-weight: 600;
-  font-size: clamp(15px, 1.65vw, 20px);
+  opacity: 0.74;
+  font-size: 1.2em;
 }
 p {
-  opacity: 0.9;
-  line-height: 1.45;
   white-space: pre-line;
-  font-size: 1.12em;
+  font-size: 1.1em;
+  line-height: 1.45;
+  margin: 0.78em 0 1.3em;
 }
 .buttons {
   display: grid;
-  grid-template-columns: 1.62fr 1fr;
+  grid-template-columns: 1.72fr 1fr;
+  gap: 4%;
   align-self: start;
-  gap: 12px;
-  margin-top: 8px;
-}
-.white {
-  color: var(--Ink);
-  background: linear-gradient(
-    130deg,
-    var(--Card),
-    color-mix(in srgb, var(--Card) 81%, var(--Wave))
-  );
 }
 .cta {
-  background: linear-gradient(
-    110deg,
-    var(--Accent, #823afa),
-    var(--Highlight, #f044e0)
-  );
-  color: var(--Text, white);
+  color: #fff;
+  background: var(--Accent);
+  border-color: #fff3;
 }
 .buttons > *,
 button.cta {
-  padding: 15px 8px;
   border-radius: 60px;
-  font-size: 17px;
-  font-weight: 650;
+  font-size: 1.05em;
+  padding: 1em 0.6em;
+  font-weight: 550;
+}
+.buttons .cta {
+  justify-content: space-evenly;
+  gap: 0.2em;
+}
+.buttons .cta svg:first-child {
+  color: #8adca8;
+}
+.buttons .cta svg:last-child {
+  width: 1.1em;
+  opacity: 0.8;
 }
 nav {
   grid-column: 3;
   grid-row: 1/3;
   flex-direction: column;
-  padding: 8px 0;
-  border-radius: 100px;
-  --rim: color-mix(in srgb, var(--Accent) 46%, white);
-  border: 1px solid var(--rim);
-  border-top-color: #ffffffc9;
-  background:
-    radial-gradient(ellipse 120% 28% at 8% 0%, #ffffff42, transparent),
-    radial-gradient(
-      ellipse 110% 32% at 90% 100%,
-      color-mix(in srgb, var(--Highlight) 24%, transparent),
-      transparent
-    ),
-    linear-gradient(
-      120deg,
-      color-mix(in srgb, var(--Wave) 42%, transparent),
-      #ffffff18 45%,
-      color-mix(in srgb, var(--Accent) 38%, transparent)
-    );
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  border-radius: 60px;
+  background: linear-gradient(
+    145deg,
+    var(--dark),
+    color-mix(in srgb, var(--Accent) 65%, #090d0b)
+  );
+  border: 1px solid color-mix(in srgb, var(--Highlight) 76%, #fff);
   box-shadow:
-    inset 1px 1px 5px #ffffff52,
-    inset 0 0 14px color-mix(in srgb, var(--Accent) 60%, transparent),
-    0 0 14px color-mix(in srgb, var(--Glow) 32%, transparent);
+    0 7px 19px #2a1d152b,
+    inset 0 1px 7px #fff1;
+  padding: 13px 0;
 }
 nav:empty {
   visibility: hidden;
 }
-/* Keep the entire row tappable around each brand icon. */
 nav a {
   position: relative;
   isolation: isolate;
   width: 100%;
-  aspect-ratio: 1.3;
+  aspect-ratio: 1.26;
   border-radius: 18px;
 }
 nav a::before {
   content: "";
   position: absolute;
   z-index: -1;
-  height: 80%;
+  height: 74%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: #000;
@@ -333,7 +312,7 @@ nav a:focus-visible {
 .grid {
   display: grid;
   grid-template-columns: 1.3fr 1fr;
-  gap: 14px 20px;
+  gap: 16px 24px;
 }
 .feature,
 .link,
@@ -352,6 +331,7 @@ nav a:focus-visible {
   justify-content: end;
   padding: 26px;
   color: white;
+  box-shadow: 0 10px 20px #1224194d;
 }
 .feature img,
 .feature:before {
@@ -359,69 +339,92 @@ nav a:focus-visible {
   inset: 0;
   z-index: -2;
   height: 100%;
-  object-position: center 44%;
+  object-position: center 48%;
 }
 .feature:before {
   content: "";
   z-index: -1;
   background: linear-gradient(
-    15deg,
-    #080b30 0%,
-    #1209329c 35%,
-    transparent 70%
+    22deg,
+    #001912f2 3%,
+    #001b15a8 34%,
+    transparent 68%
   );
 }
 small {
   position: absolute;
-  top: 20px;
-  left: 22px;
+  top: 6%;
+  left: 6%;
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-weight: 750;
-  background: #fffdeee6;
-  color: #201738;
-  padding: 8px 14px;
-  border-radius: 24px;
+  gap: 0.5em;
+  font-weight: 650;
+  background: #fff7edeb;
+  color: var(--dark);
+  padding: 0.6em 1em;
+  border-radius: 36px;
+}
+small svg {
+  color: var(--Highlight);
+  fill: currentColor;
+  width: 1.1em;
+  height: 1.1em;
 }
 .feature b {
-  font: 700 44px/1 Georgia;
-  max-width: 240px;
+  font:
+    400 46px/1 Display,
+    serif;
+  max-width: 5.3em;
+  letter-spacing: -0.035em;
 }
 .feature span {
-  max-width: 66%;
-  font-size: 17px;
+  max-width: 65%;
+  font-size: 1.03em;
 }
-i svg {
-  fill: currentColor;
-  font-size: 0.85em;
+i,
+.close {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 46px;
+  aspect-ratio: 1;
+  flex: none;
 }
 .feature i {
   position: absolute;
   right: 6%;
-  bottom: 9%;
-  background: linear-gradient(
-    145deg,
-    var(--Highlight),
-    var(--Accent) 60%,
-    #22186a
-  );
-  border: 2px solid white;
-  width: 14%;
-  box-shadow: 0 0 12px #ffcaff88;
+  bottom: 8%;
+  background: var(--Highlight);
+  box-shadow: inset 0 1px 6px #fffa;
+  border: 1px solid #fffe;
+  width: 15%;
+  font-size: 1.3em;
 }
 .link,
 .news,
 .music {
-  padding: 16px 24px;
-  gap: 20px;
+  padding: 15px 21px;
+  gap: 18px;
 }
 .link {
-  min-height: 94px;
+  min-height: 90px;
 }
-.link svg:first-child {
-  font-size: 27px;
-  color: var(--Accent);
+.link svg:first-child,
+.news i {
+  width: 3.4em;
+  height: 3.4em;
+  padding: 0.77em;
+  background: var(--Wave);
+  border-radius: 1em;
+  color: color-mix(in srgb, var(--Highlight), black 17%);
+  stroke-width: 1.7;
+}
+.link:nth-child(3) svg:first-child {
+  background: var(--Accent);
+  color: white;
+}
+.link:nth-child(4) svg:first-child {
+  color: var(--Ink);
 }
 .link svg:last-child,
 .news button {
@@ -429,56 +432,67 @@ i svg {
 }
 span b {
   display: block;
-  font-size: 1.35em;
+  font-size: 1.32em;
+  font-weight: 650;
   letter-spacing: -0.035em;
-  margin-bottom: 3px;
+  margin-bottom: 0.15em;
 }
 .music,
 .news,
 .gallery {
-  margin-top: 20px;
+  margin-top: 22px;
   width: 100%;
 }
 .music {
   background: linear-gradient(
-    110deg,
-    #ccaaff66,
-    #7150e944,
-    #886aff66,
-    #ea58ff66
+    115deg,
+    #141914,
+    var(--dark) 55%,
+    color-mix(in srgb, var(--Accent), #574f3d 45%)
   );
+  color: #fffc;
+  border-color: #fff3;
 }
 .music img {
-  width: 76px;
-  border-radius: 14px;
+  width: 78px;
+  border-radius: 15px;
+}
+.music b {
+  font-weight: 500;
+  color: white;
+  margin: 0.12em 0;
+  font-size: 1.42em;
 }
 .music i {
-  width: 54px;
-  flex: none;
+  background: #0006;
+  color: white;
+  width: 55px;
 }
 .bars {
-  width: 40%;
   display: flex;
   align-items: center;
-  height: 65px;
-  gap: 1%;
+  justify-content: space-between;
+  height: 48px;
+  width: 36%;
   margin: auto;
-  background: linear-gradient(90deg, var(--Highlight), #bfa3ff);
-  mask-image: linear-gradient(90deg, transparent, #000 16%, #0009, transparent);
 }
 em {
-  background: inherit;
-  width: 1.1%;
+  width: 1.8%;
+  background: #ffffff42;
   border-radius: 8px;
-  background-attachment: fixed;
+}
+em:nth-child(-n + 9) {
+  background: var(--Highlight);
 }
 .news i {
-  border-radius: 16px;
-  width: 58px;
-  font-size: 21px;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
 }
 .news button {
-  padding: 13px 25px;
+  background: var(--Highlight);
+  padding: 0.77em 1.4em;
+  box-shadow: none;
 }
 .gallery {
   display: grid;
@@ -486,8 +500,7 @@ em {
   gap: 16px;
 }
 .gallery img {
-  border-radius: 22px;
-  border: 1px solid #ffffff88;
+  border-radius: 20px;
 }
 dialog {
   border: none;
@@ -498,7 +511,7 @@ dialog {
   color: var(--Ink);
 }
 dialog::backdrop {
-  background: #080320ae;
+  background: #10271fa8;
   backdrop-filter: blur(7px);
 }
 section {
@@ -527,179 +540,182 @@ select {
   color: #16132c;
   width: 100%;
   margin: 6px 0 16px;
-  border: 1px solid #9089aa;
+  border: 1px solid #bca792;
 }
 section button {
   width: 100%;
 }
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   main {
-    max-width: 510px;
-    font-size: clamp(10px, 2.72vw, 14px);
-    padding-top: 18px;
-  }
-  .waves {
-    height: 95vw;
-  }
-  header {
-    padding: 0 3%;
-  }
-  strong {
-    font-size: 1.65em;
-  }
-  .hero {
-    display: block;
-    position: relative;
-    margin: 3% 0 5%;
-  }
-  .portrait {
-    width: 44%;
-    margin: auto;
-    padding: 3px;
-  }
-  .badge {
-    width: 72%;
-    left: -56%;
-    bottom: 18%;
-    padding: 6% 9%;
-    gap: 8%;
-    font-size: 1.07em;
-  }
-  nav {
-    position: absolute;
-    top: 3%;
-    right: 1%;
-    width: 14%;
-    padding: 1.5% 0;
-  }
-  nav a {
-    aspect-ratio: 1.23;
-  }
-  .intro {
-    width: 80%;
-    margin: 3% 0 0 5%;
-  }
-  h1 {
-    font-size: 3.36em;
-    margin-bottom: 0.12em;
-  }
-  .tag {
-    font-size: 1.24em;
-  }
-  p {
-    font-size: 1.2em;
-    margin: 0.55em 0 1em;
-  }
-  .buttons {
-    margin: 0 4%;
-    gap: 3%;
-  }
-  .buttons > *,
-  button.cta {
-    font-size: 1.27em;
-    padding: 0.8em 0.25em;
+    font-size: 14px;
   }
   .grid {
-    gap: 1.6vw 2vw;
-    grid-template-columns: 1.4fr 1fr;
+    gap: 12px 16px;
+  }
+  .link {
+    min-height: 78px;
+  }
+  .buttons > * {
+    padding: 0.9em 0.25em;
+  }
+}
+@media (max-width: 760px) {
+  body::before {
+    height: min(138vw, 825px);
+    top: min(34vw, 190px);
+    background-size: 110% 100%;
+    mask-image:
+      linear-gradient(transparent 12%, black 34%, black 74%, transparent),
+      linear-gradient(90deg, black, transparent 16%, transparent 73%, black);
+    mask-composite: intersect;
+  }
+  main {
+    width: 90%;
+    max-width: 510px;
+    font-size: clamp(10px, 2.65vw, 15px);
+    padding: 5% 0;
+  }
+  strong {
+    font-size: 1.58em;
+  }
+  .hero {
+    position: relative;
+    grid-template-columns: 1fr 14%;
+    gap: 0 4%;
+    margin: -5% 0 4%;
+  }
+  .portrait {
+    grid-column: 1;
+    grid-row: 1;
+    width: 83%;
+    margin-left: 13%;
+  }
+  .badge {
+    font-size: 1.02em;
+    left: -2%;
+    bottom: 22%;
+  }
+  .intro {
+    grid-row: 2;
+    position: relative;
+    margin-top: -7%;
+    padding-left: 1%;
+  }
+  h1 {
+    font-size: 3.55em;
+    margin-bottom: 0.1em;
+  }
+  .tag {
+    font-size: 1.18em;
+  }
+  p {
+    font-size: 1.1em;
+    margin: 0.65em 0 1.05em;
+    max-width: 23em;
+  }
+  .buttons {
+    grid-row: 3;
+    padding-left: 1%;
+    gap: 3%;
+  }
+  .buttons > * {
+    font-size: 1.08em;
+    padding: 1em 0.2em;
+    border-radius: 60px;
+  }
+  nav {
+    grid-column: 2;
+    grid-row: 1/4;
+    padding: 23% 0;
+    margin-top: 68%;
+  }
+  nav a {
+    aspect-ratio: 1.15;
+  }
+  .grid {
+    grid-template-columns: 1.26fr 1fr;
+    gap: 0.94em 1.1em;
   }
   .link,
   .news,
   .music {
-    gap: 1em;
-    padding: 1em;
+    gap: 0.72em;
+    padding: 0.9em;
+    border-radius: 1.45em;
     min-height: auto;
-    border-radius: 1.5em;
-    font-size: 0.94em;
+    font-size: 0.88em;
   }
   .link {
-    gap: 0.6em;
-    padding: 1.1em 0.65em 1.1em 1em;
+    padding: 0.94em 0.72em;
+    gap: 0.58em;
   }
-  .link svg:first-child {
-    font-size: 1.65em;
+  .link svg:first-child,
+  .news i {
+    width: 3.4em;
+    height: 3.4em;
+  }
+  .link svg:last-child {
+    width: 1.15em;
   }
   span b {
-    font-size: 1.25em;
+    font-size: 1.23em;
   }
   .feature {
-    padding: 1.3em;
-    border-radius: 1.7em;
-    gap: 0.6em;
+    border-radius: 1.65em;
+    gap: 0.62em;
+    padding: 1.15em;
+  }
+  small {
+    font-size: 0.98em;
   }
   .feature b {
-    font-size: 2.04em;
-    max-width: 5.2em;
+    font-size: 2.09em;
   }
   .feature span {
-    font-size: 0.98em;
+    font-size: 0.9em;
     max-width: 72%;
   }
   .feature i {
-    width: 19%;
-  }
-  small {
-    top: 7%;
-    left: 6%;
-    font-size: 0.92em;
-    padding: 0.55em 0.95em;
+    width: 21%;
+    font-size: 1.1em;
   }
   .music,
   .news,
   .gallery {
-    margin-top: 3.4%;
+    margin-top: 3.3%;
+  }
+  .music {
+    padding: 0.94em 1.3em;
+    gap: 1.15em;
+    font-size: 0.96em;
   }
   .music img {
-    width: 15%;
-    border-radius: 1em;
+    width: 16%;
+    border-radius: 0.86em;
   }
   .music i {
     width: 11%;
   }
   .bars {
-    height: 3.8em;
-    width: 32%;
+    height: 2.6em;
+    width: 31%;
   }
-  .news i {
-    width: 11%;
-    font-size: 1.2em;
-    border-radius: 0.8em;
+  .news {
+    font-size: 0.86em;
+  }
+  .news button {
+    font-size: 1.04em;
+    padding: 0.98em 1.08em;
+    gap: 0.26em;
     flex: none;
   }
-  .news button {
-    font-size: 1.1em;
-    padding: 0.85em 1em;
-    gap: 0.2em;
+  .news i {
+    font-size: 1em;
   }
   .gallery {
-    gap: 2%;
+    gap: 2.2%;
   }
   .gallery img {
-    border-radius: 1.5em;
-  }
-}
-.bars {
-  background: none;
-}
-.bars em {
-  background: linear-gradient(var(--Highlight), #c492ff);
-  background-attachment: scroll;
-}
-.news i svg {
-  fill: none;
-  font-size: 1em;
-}
-.news button {
-  flex: none;
-}
-@media (max-width: 760px) {
-  .news {
-    gap: 0.72em;
-  }
-  .news button {
-    padding: 0.8em 0.75em;
-  }
-  .news span {
-    font-size: 0.94em;
+    border-radius: 1.1em;
   }
 }

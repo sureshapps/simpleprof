@@ -4,3 +4,4 @@ data/
 .env*
 public/icons.js
 public/font.woff2
+public/serif.woff2

@@ -126,9 +126,29 @@ app.use("/api", (req, res, next) => {
 app.use(express.json(), express.static("public"));
 app.get("/admin", (req, res) => res.redirect("/admin.html"));
 if (local) app.use("/images", express.static("data/images"));
+const previousPalette = {
+  Background: "#100e32",
+  Wave: "#6241db",
+  Glow: "#d54cff",
+  Accent: "#823afa",
+  Highlight: "#f044e0",
+  Text: "#ffffff",
+  Card: "#f3efff",
+  Ink: "#191533",
+};
 async function readProfile() {
   const [row] = await query("SELECT content FROM profile WHERE id=1");
-  return row ? JSON.parse(row.content) : null;
+  if (!row) return null;
+  const { themeVersion, ...profile } = JSON.parse(row.content);
+  if (themeVersion) return profile;
+  if (profile.Gallery["First image"] === "/portrait.webp")
+    profile.Gallery["First image"] = "/fashion.webp";
+  // Upgrade the original stock theme without rewriting saved profiles.
+  for (const [key, oldColor] of Object.entries(previousPalette)) {
+    if (profile.Colors[key] === oldColor)
+      profile.Colors[key] = defaults.Colors[key];
+  }
+  return profile;
 }
 app.get("/api/status", async (req, res) => {
   const info = { deployment, target };
@@ -212,7 +232,7 @@ app.put("/api/profile", admin, async (req, res) => {
   }
   await query(
     "INSERT OR REPLACE INTO profile VALUES(1,?)",
-    JSON.stringify(profile),
+    JSON.stringify({ ...profile, themeVersion: 2 }),
   );
   res.sendStatus(200);
 });
