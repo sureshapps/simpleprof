@@ -259,6 +259,9 @@ header button {
   position: relative;
   isolation: isolate;
 }
+img[src="/avatar.webp"] {
+  background: var(--blue) padding-box;
+}
 .portrait img {
   aspect-ratio: 1;
   border: 0.8cqw solid #ffffffd9;
