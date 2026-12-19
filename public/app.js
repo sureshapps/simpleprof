@@ -37,7 +37,7 @@ dialog.addEventListener("close", () => section.replaceChildren());
 const pages = [
   ["personal", "Personal", "UserRound"],
   ["profession", "Profession", "BriefcaseBusiness"],
-  ["social", "Social", "UsersRound"],
+  ["social", "My Network", "UsersRound"],
   ["journey", "Journey", "MapPinned"],
 ];
 const screenView = document.querySelector(".screen");
@@ -134,7 +134,7 @@ function render(data) {
  <div class="services">${[1, 3, 6, 4].map((id) => card(id)).join("")}</div>
  </article>
  <article id="social">
- <div class="page-title"><h1>Social Media Connection</h1></div>
+ <div class="page-title"><h1>My Network</h1></div>
  <nav class="networks" aria-label="Social media">${Object.entries(
    data["Social links"],
  )
