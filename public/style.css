@@ -1510,6 +1510,7 @@ html.app {
 }
 
 .story-banner {
+  --banner-radius: clamp(17px, 3cqw, 26px);
   width: 100%;
   position: relative;
   isolation: isolate;
@@ -1517,7 +1518,8 @@ html.app {
   aspect-ratio: 1.84;
   min-height: 230px;
   margin-bottom: clamp(18px, 3cqw, 28px);
-  border-radius: clamp(17px, 4cqw, 34px);
+  border-radius: var(--banner-radius);
+  clip-path: inset(0 round var(--banner-radius));
   background: #16437a;
 }
 .story-banner-sky {
@@ -1564,6 +1566,7 @@ html.app {
 .story-banner-blur {
   position: absolute;
   inset: 55% 0 0;
+  border-radius: 0 0 var(--banner-radius) var(--banner-radius);
   background: linear-gradient(transparent, #081c41a6);
   backdrop-filter: blur(9px);
   mask-image: linear-gradient(transparent, black);
@@ -1580,46 +1583,49 @@ html.app {
 }
 
 .profile .tabbar .tab-icon {
-  --chrome-reflection: #7792ab;
-  --chrome-shadow: #37495d;
-  color: #122740;
+  --chrome-face: #343c42;
+  color: #f6fcff;
   border: 2px solid transparent;
   background:
-    radial-gradient(ellipse at 31% 4%, #fff 0%, #ffffff55 41%, transparent 55%)
-      padding-box,
-    linear-gradient(
-        168deg,
-        #eaf4ff 4%,
-        #bccada 39%,
-        #f9fcff 47%,
-        var(--chrome-reflection) 53%,
-        var(--chrome-shadow) 65%,
-        #dbeafb 92%
+    radial-gradient(ellipse at 52% 100%, #d6e8ed9c, transparent 62%) padding-box,
+    radial-gradient(
+        ellipse at 44% -30%,
+        transparent 52%,
+        #c7473a48 56%,
+        #deac4b58 59%,
+        #3bb6c272 62%,
+        #555ec55e 65%,
+        transparent 69%
       )
       padding-box,
+    linear-gradient(155deg, #667376, var(--chrome-face) 50%, #17252c 82%)
+      padding-box,
     conic-gradient(
-        from -35deg,
-        #fff,
-        #70869e,
-        #f7fcff,
-        #a8bbce,
-        #fff,
-        #596d82,
-        #eff9ff,
-        #fff
+        from -45deg,
+        #f9fdff,
+        #7296bc 15%,
+        #fff 29%,
+        #ffd488 34%,
+        #d78d79 36%,
+        #fff 40%,
+        #c0dbec 48%,
+        #84e6e6 53%,
+        #f8fcff 63%,
+        #e6a95e 71%,
+        #a9c2d4 77%,
+        #fff 88%,
+        #f9fdff
       )
       border-box;
   box-shadow:
-    inset 0 0 0 1px #ffffff9c,
-    inset 0 -3px 5px #32476647,
-    0 1px 1px #40597966,
-    0 4px 9px #263d5a55;
+    inset 0 0 0 1px #ffffff76,
+    inset 0 -3px 6px #e0edf946,
+    0 1px 1px #20304480,
+    0 4px 8px #263d5a66;
 }
 .profile .tabbar a[aria-current] .tab-icon {
-  --chrome-reflection: #468cc7;
-  --chrome-shadow: #24548f;
+  --chrome-face: #283844;
 }
 .profile .tabbar .tab-icon svg {
-  paint-order: stroke;
-  filter: drop-shadow(0 1px 1px #fff);
+  filter: drop-shadow(0 1px 1px #101c2b9c);
 }
