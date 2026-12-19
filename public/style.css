@@ -227,13 +227,12 @@ header strong img {
   height: 1.62em;
   object-fit: contain;
 }
-header strong .default-logo {
+header strong img[src$="/header-logo.webp"] {
   width: clamp(36px, 6.5cqw, 54px);
   height: auto;
   aspect-ratio: 1;
   flex: none;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px white, 0 3px 9px var(--shade);
 }
 sup {
   font-size: 0.35em;
@@ -880,7 +879,7 @@ section > button {
 }
 
 /* Keep the glass face inside the rim, leaving photo and video content visible. */
-.profile {
+:root {
   --rim: conic-gradient(
     from -35deg,
     #fff,
@@ -907,7 +906,8 @@ section > button {
     .close,
     .photo-controls button,
     .tab-icon
-  ) {
+  ),
+img[src$="/header-logo.webp"] {
   color: white;
   border: 2px solid transparent;
   background:
