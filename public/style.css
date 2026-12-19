@@ -206,7 +206,7 @@ img {
 .profile main {
   container-type: inline-size;
   width: min(88%, 820px);
-  padding: 0 0 calc(130px + env(safe-area-inset-bottom));
+  padding: 0 0 calc(108px + env(safe-area-inset-bottom));
   position: relative;
 }
 header {
@@ -815,12 +815,12 @@ section > button {
   padding: 0 max(2vw, env(safe-area-inset-right)) env(safe-area-inset-bottom)
     max(2vw, env(safe-area-inset-left));
   color: var(--Ink);
-  --disc: clamp(56px, 15.5vw, 68px);
-  --lift: calc(var(--disc) * -0.62);
+  --disc: clamp(50px, 14vw, 58px);
+  --lift: calc(var(--disc) * -0.66);
 }
 .tabbar a {
   position: relative;
-  height: calc(var(--disc) + 18px);
+  height: calc(var(--disc) + 6px);
   border-radius: 42px;
   font-size: clamp(11px, 3vw, 13px);
   font-weight: 750;
@@ -833,7 +833,7 @@ section > button {
 .tabbar a::before {
   content: "";
   position: absolute;
-  bottom: 9%;
+  bottom: 4px;
   width: 5px;
   height: 5px;
   border-radius: 50%;
@@ -927,7 +927,7 @@ section > button {
 }
 .tabbar a[aria-current] .tab-label {
   opacity: 1;
-  transform: translateY(9px);
+  transform: translateY(5px);
   transition-delay: 0.15s;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -971,7 +971,7 @@ html.app {
   overflow-y: auto;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
     env(safe-area-inset-left);
-  scroll-padding-bottom: calc(130px + env(safe-area-inset-bottom));
+  scroll-padding-bottom: calc(108px + env(safe-area-inset-bottom));
   scrollbar-width: none;
 }
 .screen::-webkit-scrollbar {
